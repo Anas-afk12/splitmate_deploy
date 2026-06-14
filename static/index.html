@@ -1,0 +1,2357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SplitMate</title>
+    <style>
+      :root {
+        --bg: #0f1117;
+        --surface: #1a1d27;
+        --surface2: #222635;
+        --border: #2e3347;
+        --accent: #6c63ff;
+        --accent2: #a78bfa;
+        --green: #34d399;
+        --red: #f87171;
+        --yellow: #fbbf24;
+        --text: #e2e8f0;
+        --muted: #8892a4;
+        --radius: 10px;
+        --font: 'Inter', system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        min-height: 100vh;
+      }
+
+      /* ── Layout ── */
+      #app {
+        display: flex;
+        min-height: 100vh;
+      }
+      #sidebar {
+        width: 240px;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        padding: 24px 0;
+      }
+      #main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 28px;
+      }
+
+      /* ── Auth screens ── */
+      #auth-screen {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg);
+      }
+      .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+      }
+      .auth-logo {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--accent2);
+        margin-bottom: 8px;
+      }
+      .auth-sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 32px;
+      }
+      .auth-tabs {
+        display: flex;
+        margin-bottom: 28px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .auth-tab {
+        flex: 1;
+        padding: 10px;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      .auth-tab.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      /* ── Forms ── */
+      .form-group {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      select option {
+        background: var(--surface);
+      }
+
+      /* ── Buttons ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 18px;
+        border-radius: var(--radius);
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #5b52e0;
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        background: var(--surface2);
+        color: var(--text);
+      }
+      .btn-success {
+        background: rgba(52, 211, 153, 0.15);
+        color: var(--green);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+      }
+      .btn-success:hover {
+        background: rgba(52, 211, 153, 0.25);
+      }
+      .btn-danger {
+        background: rgba(248, 113, 113, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(248, 113, 113, 0.3);
+      }
+      .btn-danger:hover {
+        background: rgba(248, 113, 113, 0.25);
+      }
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      .btn-full {
+        width: 100%;
+        justify-content: center;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* ── Sidebar nav ── */
+      .sidebar-logo {
+        padding: 0 20px 24px;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--accent2);
+      }
+      .nav-section {
+        padding: 0 12px;
+        margin-bottom: 4px;
+      }
+      .nav-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 8px 8px 4px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        color: var(--muted);
+        transition: all 0.15s;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+      }
+      .nav-item:hover {
+        background: var(--surface2);
+        color: var(--text);
+      }
+      .nav-item.active {
+        background: rgba(108, 99, 255, 0.18);
+        color: var(--accent2);
+        font-weight: 600;
+      }
+      .sidebar-spacer {
+        flex: 1;
+      }
+      .sidebar-user {
+        padding: 16px 20px;
+        border-top: 1px solid var(--border);
+      }
+      .user-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .user-email {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .stat-val {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .stat-val.green {
+        color: var(--green);
+      }
+      .stat-val.red {
+        color: var(--red);
+      }
+      .stat-val.purple {
+        color: var(--accent2);
+      }
+      .stat-val.yellow {
+        color: var(--yellow);
+      }
+
+      /* ── Tables ── */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        padding: 10px 14px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      /* ── Badges ── */
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .badge-green {
+        background: rgba(52, 211, 153, 0.15);
+        color: var(--green);
+      }
+      .badge-red {
+        background: rgba(248, 113, 113, 0.15);
+        color: var(--red);
+      }
+      .badge-yellow {
+        background: rgba(251, 191, 36, 0.15);
+        color: var(--yellow);
+      }
+      .badge-purple {
+        background: rgba(167, 139, 250, 0.15);
+        color: var(--accent2);
+      }
+
+      /* ── Toast ── */
+      #toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toast {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 14px;
+        min-width: 240px;
+        max-width: 360px;
+        animation: slideIn 0.25s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .toast.success {
+        border-color: rgba(52, 211, 153, 0.4);
+      }
+      .toast.error {
+        border-color: rgba(248, 113, 113, 0.4);
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(40px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* ── Modal ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        width: 100%;
+        max-width: 460px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      .modal-footer {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+
+      /* ── Group selector bar ── */
+      .group-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .group-bar select {
+        max-width: 280px;
+      }
+
+      /* ── Page titles ── */
+      .page-title {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .page-sub {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+
+      /* ── Empty state ── */
+      .empty {
+        text-align: center;
+        padding: 48px;
+        color: var(--muted);
+      }
+      .empty-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+      .empty-text {
+        font-size: 14px;
+      }
+
+      /* ── Activity log ── */
+      .activity-item {
+        display: flex;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .activity-item:last-child {
+        border-bottom: none;
+      }
+      .activity-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+      .activity-body {
+        flex: 1;
+      }
+      .activity-action {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .activity-detail {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .activity-time {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* ── Trip members ── */
+      .trip-member {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .trip-member:last-child {
+        border-bottom: none;
+      }
+      .score-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--border);
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .score-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s;
+      }
+      .score-bar-fill.green {
+        background: var(--green);
+      }
+      .score-bar-fill.yellow {
+        background: var(--yellow);
+      }
+      .score-bar-fill.red {
+        background: var(--red);
+      }
+      .plan-member {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .plan-member:last-child {
+        border-bottom: none;
+      }
+      .plan-reasons {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      /* ── Debt row ── */
+      .debt-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .debt-row:last-child {
+        border-bottom: none;
+      }
+
+      /* ── Pref row ── */
+      .pref-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .pref-row:last-child {
+        border-bottom: none;
+      }
+      .pref-key {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .pref-val {
+        font-size: 14px;
+        color: var(--accent2);
+      }
+
+      /* ── Section gap ── */
+      .section-gap {
+        margin-top: 28px;
+      }
+
+      /* ── Spinner ── */
+      .spinner {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 700px) {
+        #sidebar {
+          display: none;
+        }
+        #topbar {
+          padding: 12px 16px;
+        }
+        #content {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast-container"></div>
+
+    <!-- ══════════════════════════════════════════
+         AUTH SCREEN
+    ══════════════════════════════════════════ -->
+    <div id="auth-screen">
+      <div class="auth-card">
+        <div class="auth-logo">⚡ SplitMate</div>
+        <div class="auth-sub">
+          Split expenses with friends, groups &amp; trips
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuthTab('login')">
+            Login
+          </button>
+          <button class="auth-tab" onclick="switchAuthTab('register')">
+            Register
+          </button>
+        </div>
+
+        <!-- Login form -->
+        <div id="login-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              id="l-email"
+              placeholder="you@example.com"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="l-password"
+              placeholder="••••••••"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doLogin()"
+            id="btn-login"
+          >
+            Sign In
+          </button>
+        </div>
+
+        <!-- Register form -->
+        <div id="register-form" style="display: none">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="r-name" placeholder="Ali Hassan" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="r-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="r-password"
+              placeholder="min 6 characters"
+            />
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              id="r-confirm"
+              placeholder="repeat password"
+              onkeydown="if (event.key === 'Enter') doRegister();"
+            />
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doRegister()"
+            id="btn-register"
+          >
+            Create Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         MAIN APP (hidden until login)
+    ══════════════════════════════════════════ -->
+    <div id="app" style="display: none">
+      <!-- Sidebar -->
+      <div id="sidebar">
+        <div class="sidebar-logo">⚡ SplitMate</div>
+        <div class="nav-section">
+          <div class="nav-label">Menu</div>
+          <button
+            class="nav-item active"
+            data-page="dashboard"
+            onclick="navigate('dashboard')"
+          >
+            📊 Dashboard
+          </button>
+          <button
+            class="nav-item"
+            data-page="groups"
+            onclick="navigate('groups')"
+          >
+            👥 Groups
+          </button>
+          <button
+            class="nav-item"
+            data-page="expenses"
+            onclick="navigate('expenses')"
+          >
+            💸 Expenses
+          </button>
+          <button
+            class="nav-item"
+            data-page="balances"
+            onclick="navigate('balances')"
+          >
+            ⚖️ Balances
+          </button>
+          <button
+            class="nav-item"
+            data-page="trips"
+            onclick="navigate('trips')"
+          >
+            ✈️ Trips
+          </button>
+          <button
+            class="nav-item"
+            data-page="users"
+            onclick="navigate('users')"
+          >
+            👤 Users
+          </button>
+          <button
+            class="nav-item"
+            data-page="ledger"
+            onclick="navigate('ledger')"
+          >
+            📒 Debt Ledger
+          </button>
+          <button
+            class="nav-item"
+            data-page="database"
+            onclick="navigate('database')"
+          >
+            🗄️ Database Monitor
+          </button>
+          <button
+            class="nav-item"
+            data-page="preferences"
+            onclick="navigate('preferences')"
+          >
+            ⚙️ Preferences
+          </button>
+        </div>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-user">
+          <div class="user-name" id="sidebar-name">–</div>
+          <div class="user-email" id="sidebar-email">–</div>
+          <button
+            class="btn btn-ghost btn-sm"
+            style="margin-top: 10px; width: 100%"
+            onclick="doLogout()"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div id="main">
+        <div id="topbar">
+          <span id="page-heading" style="font-weight: 700; font-size: 15px"
+            >Dashboard</span
+          >
+          <span
+            id="topbar-user"
+            style="font-size: 13px; color: var(--muted)"
+          ></span>
+        </div>
+        <div id="content">
+          <div id="page-dashboard"></div>
+          <div id="page-groups" style="display: none"></div>
+          <div id="page-expenses" style="display: none"></div>
+          <div id="page-balances" style="display: none"></div>
+          <div id="page-ledger" style="display: none"></div>
+          <div id="page-users" style="display: none"></div>
+          <div id="page-trips" style="display: none"></div>
+          <div id="page-database" style="display: none"></div>
+          <div id="page-preferences" style="display: none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal container -->
+    <div id="modal-container"></div>
+
+    <script>
+      // ══════════════════════════════════════════
+      //  STATE
+      // ══════════════════════════════════════════
+      let STATE = {
+        user: null,
+        groups: [],
+        currentGroup: null,
+        currentPage: 'dashboard',
+      };
+
+      // ══════════════════════════════════════════
+      //  API helper
+      // ══════════════════════════════════════════
+      async function api(method, path, body) {
+        const opts = {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+        };
+        if (body !== undefined) opts.body = JSON.stringify(body);
+
+        let res;
+        try {
+          res = await fetch('/api' + path, opts);
+        } catch (netErr) {
+          throw new Error(
+            'Network error: Cannot reach the backend server. Please make sure Flask is running.',
+          );
+        }
+
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error(
+            `Server error (${res.status}): Make sure MySQL and MongoDB are running.`,
+          );
+        }
+
+        let json;
+        try {
+          json = await res.json();
+        } catch (jsonErr) {
+          throw new Error('Failed to parse response from server.');
+        }
+
+        if (!json.ok) throw new Error(json.error || 'Request failed');
+        return json.data !== undefined ? json.data : json;
+      }
+
+      // ══════════════════════════════════════════
+      //  TOAST
+      // ══════════════════════════════════════════
+      function toast(msg, type = 'success') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${msg}</span>`;
+        document.getElementById('toast-container').appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      // ══════════════════════════════════════════
+      //  MODAL
+      // ══════════════════════════════════════════
+      function showModal(html) {
+        document.getElementById('modal-container').innerHTML =
+          `<div class="modal-overlay" onclick="closeModalOutside(event)">${html}</div>`;
+      }
+      function closeModal() {
+        document.getElementById('modal-container').innerHTML = '';
+      }
+      function closeModalOutside(e) {
+        if (e.target.classList.contains('modal-overlay')) closeModal();
+      }
+
+      // ══════════════════════════════════════════
+      //  AUTH
+      // ══════════════════════════════════════════
+      function switchAuthTab(tab) {
+        document
+          .querySelectorAll('.auth-tab')
+          .forEach((t, i) =>
+            t.classList.toggle(
+              'active',
+              (i === 0 && tab === 'login') || (i === 1 && tab === 'register'),
+            ),
+          );
+        document.getElementById('login-form').style.display =
+          tab === 'login' ? '' : 'none';
+        document.getElementById('register-form').style.display =
+          tab === 'register' ? '' : 'none';
+      }
+
+      async function doLogin() {
+        const email = document.getElementById('l-email').value.trim();
+        const pwd = document.getElementById('l-password').value;
+        const btn = document.getElementById('btn-login');
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        try {
+          const d = await api('POST', '/login', { email, password: pwd });
+          STATE.user = d;
+          await bootApp();
+        } catch (e) {
+          toast(e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      }
+
+      async function doRegister() {
+        const name = document.getElementById('r-name').value.trim();
+        const email = document.getElementById('r-email').value.trim();
+        const pwd = document.getElementById('r-password').value;
+        const conf = document.getElementById('r-confirm').value;
+        if (pwd !== conf) {
+          toast('Passwords do not match', 'error');
+          return;
+        }
+        const btn = document.getElementById('btn-register');
+        btn.disabled = true;
+        btn.textContent = 'Creating…';
+        try {
+          const d = await api('POST', '/register', {
+            name,
+            email,
+            password: pwd,
+          });
+          toast(d.message || 'Account created! Please log in.');
+          switchAuthTab('login');
+          document.getElementById('l-email').value = email;
+        } catch (e) {
+          toast(e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      }
+
+      async function doLogout() {
+        await api('POST', '/logout').catch(() => {});
+        STATE = {
+          user: null,
+          groups: [],
+          currentGroup: null,
+          currentPage: 'dashboard',
+        };
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+      }
+
+      // ══════════════════════════════════════════
+      //  BOOT
+      // ══════════════════════════════════════════
+      async function bootApp() {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        document.getElementById('sidebar-name').textContent = STATE.user.name;
+        document.getElementById('sidebar-email').textContent = STATE.user.email;
+        document.getElementById('topbar-user').textContent = STATE.user.name;
+        await loadGroups();
+        navigate('dashboard');
+        if (window._heartbeat) clearInterval(window._heartbeat);
+        window._heartbeat = setInterval(() => api('GET', '/me').catch(() => {}), 120000);
+      }
+
+      async function loadGroups() {
+        try {
+          STATE.groups = await api('GET', '/groups');
+          if (STATE.groups.length && !STATE.currentGroup)
+            STATE.currentGroup = STATE.groups[0];
+        } catch (e) {
+          STATE.groups = [];
+        }
+      }
+
+      // Check session on page load
+      window.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const d = await api('GET', '/me');
+          if (d.user) {
+            STATE.user = d.user;
+            await bootApp();
+          }
+        } catch (e) {
+          /* not logged in */
+        }
+      });
+
+      // ══════════════════════════════════════════
+      //  NAVIGATION
+      // ══════════════════════════════════════════
+      const PAGE_TITLES = {
+        dashboard: 'Dashboard',
+        groups: 'Groups',
+        expenses: 'Expenses',
+        balances: 'Balances',
+        ledger: 'Debt Ledger',
+        users: 'Users',
+        trips: 'Trip Planning',
+        database: 'Database Monitor',
+        preferences: 'Preferences',
+      };
+      const PAGE_RENDERERS = {
+        dashboard: renderDashboard,
+        groups: renderGroups,
+        expenses: renderExpenses,
+        balances: renderBalances,
+        ledger: renderLedger,
+        users: renderUsers,
+        trips: renderTrips,
+        database: renderDatabase,
+        preferences: renderPreferences,
+      };
+
+      function navigate(page) {
+        STATE.currentPage = page;
+        document
+          .querySelectorAll('.nav-item')
+          .forEach((el) =>
+            el.classList.toggle('active', el.dataset.page === page),
+          );
+        document
+          .querySelectorAll('[id^="page-"]')
+          .forEach((el) => (el.style.display = 'none'));
+        document.getElementById('page-' + page).style.display = '';
+        document.getElementById('page-heading').textContent =
+          PAGE_TITLES[page] || page;
+        PAGE_RENDERERS[page]?.();
+      }
+
+      // ══════════════════════════════════════════
+      //  GROUP SELECTOR (shared widget)
+      // ══════════════════════════════════════════
+      function buildGroupBar(containerId, extraButtons, onSelect) {
+        const c = document.getElementById(containerId);
+        if (!STATE.groups.length) {
+          c.innerHTML =
+            '<p style="color:var(--muted);font-size:14px">You have no groups yet. Create one in <b>Groups</b>.</p>';
+          return null;
+        }
+        const opts = STATE.groups
+          .map(
+            (g) =>
+              `<option value="${g.group_id}" ${STATE.currentGroup?.group_id === g.group_id ? 'selected' : ''}>${g.group_name || g.name}</option>`,
+          )
+          .join('');
+        c.innerHTML = `<div class="group-bar">
+        <select id="${containerId}-sel">${opts}</select>
+        ${extraButtons || ''}
+      </div>`;
+        const sel = document.getElementById(`${containerId}-sel`);
+        sel.addEventListener('change', () => {
+          STATE.currentGroup = STATE.groups.find(
+            (x) => x.group_id == sel.value,
+          );
+          onSelect(STATE.currentGroup);
+        });
+        onSelect(STATE.currentGroup);
+        return sel;
+      }
+
+      // ══════════════════════════════════════════
+      //  Helpers
+      // ══════════════════════════════════════════
+      const pkr = (n) =>
+        `PKR ${parseFloat(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const fmtDate = (s) =>
+        s ? String(s).slice(0, 16).replace('T', ' ') : '–';
+      function loading(id) {
+        document.getElementById(id).innerHTML =
+          '<div style="padding:32px;text-align:center"><div class="spinner"></div></div>';
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: DASHBOARD
+      // ══════════════════════════════════════════
+      async function renderDashboard() {
+        const pg = document.getElementById('page-dashboard');
+        pg.innerHTML = `
+        <div class="page-title">📊 Dashboard</div>
+        <div class="page-sub">Group financial overview &amp; recent activity</div>
+        <div id="dash-group-bar"></div>
+        <div id="dash-body"></div>`;
+        buildGroupBar('dash-group-bar', '', (g) => loadDashboard(g));
+      }
+
+      async function loadDashboard(group) {
+        if (!group) return;
+        loading('dash-body');
+        try {
+          const gid = group.group_id;
+          const d = await api('GET', `/groups/${gid}/dashboard`);
+          const netVal = parseFloat(d.net || 0);
+          const netColor = netVal > 0 ? 'green' : netVal < 0 ? 'red' : '';
+          const netLabel =
+            netVal > 0 ? 'You are owed' : netVal < 0 ? 'You owe' : 'You are even';
+
+          const debtsHtml = (d.debts || []).length
+            ? `<div class="card section-gap"><div class="card-title">⚠️ You Owe</div>
+              ${(d.debts || []).map((x) => `
+                <div class="debt-row">
+                  <div><div style="font-weight:600">${x.creditor_name}</div>
+                  <div style="font-size:12px;color:var(--muted)">${x.description}</div></div>
+                  <div style="font-weight:700;color:var(--red)">${pkr(x.amount)}</div>
+                </div>`).join('')}</div>` : '';
+
+          const creditsHtml = (d.credits || []).length
+            ? `<div class="card section-gap"><div class="card-title">✅ Owed to You</div>
+              ${(d.credits || []).map((x) => `
+                <div class="debt-row">
+                  <div><div style="font-weight:600">${x.debtor_name}</div>
+                  <div style="font-size:12px;color:var(--muted)">${x.description}</div></div>
+                  <div style="font-weight:700;color:var(--green)">${pkr(x.amount)}</div>
+                </div>`).join('')}</div>` : '';
+
+          const memberBalHtml = (d.member_balances || []).length
+            ? `<div class="card section-gap"><div class="card-title">👥 Group Balances</div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Name</th><th>Paid</th><th>Share</th><th>Net</th></tr></thead>
+                <tbody>${(d.member_balances || []).map((m) => `
+                  <tr>
+                    <td style="font-weight:600">${m.name}${m.user_id === STATE.user.user_id ? ' (you)' : ''}</td>
+                    <td>${pkr(m.paid)}</td>
+                    <td>${pkr(m.owed)}</td>
+                    <td style="color:var(--${parseFloat(m.net) > 0 ? 'green' : parseFloat(m.net) < 0 ? 'red' : 'muted'})">${pkr(m.net)}</td>
+                  </tr>`).join('')}</tbody></table></div></div>` : '';
+
+          const activityHtml = (d.activity || []).length
+            ? `<div class="card section-gap"><div class="card-title">📜 Recent Activity</div>
+              ${(d.activity || []).map((a) => `
+                <div class="activity-item">
+                  <div class="activity-dot"></div>
+                  <div class="activity-body">
+                    <div class="activity-action">${a.user_name} — ${a.action}</div>
+                    <div class="activity-detail">${a.details || ''}</div>
+                    <div class="activity-time">${fmtDate(a.timestamp)}</div>
+                  </div>
+                </div>`).join('')}</div>` : '';
+
+          const expenses = d.recent_expenses || [];
+
+          document.getElementById('dash-body').innerHTML = `
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-label">Total Group Expenses</div>
+              <div class="stat-val purple">${pkr(d.total_expenses)}</div></div>
+            <div class="stat-card"><div class="stat-label">Your Share</div>
+              <div class="stat-val">${pkr(d.your_share)}</div></div>
+            <div class="stat-card"><div class="stat-label">You Paid</div>
+              <div class="stat-val purple">${pkr(d.paid)}</div></div>
+            <div class="stat-card"><div class="stat-label">You Owe (unsettled)</div>
+              <div class="stat-val red">${pkr(d.you_owe)}</div></div>
+            <div class="stat-card"><div class="stat-label">Owed to You</div>
+              <div class="stat-val green">${pkr(d.owed_to_you)}</div></div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Net Balance</div>
+            <div style="font-size:24px;font-weight:800;color:var(--${netColor || 'text'});margin-top:8px">
+              ${netLabel}: ${pkr(Math.abs(netVal))}
+            </div>
+          </div>
+          ${debtsHtml}${creditsHtml}${memberBalHtml}
+          <div class="card section-gap">
+            <div class="card-title">📋 Recent Expenses</div>
+            ${expenses.length ? `<div class="table-wrap"><table>
+              <thead><tr><th>Description</th><th>Amount</th><th>Paid By</th><th>Date</th></tr></thead>
+              <tbody>${expenses.map((e) => `
+                <tr><td>${e.description}</td><td>${pkr(e.amount)}</td>
+                <td>${e.paid_by_name}</td><td style="color:var(--muted)">${fmtDate(e.created_at)}</td></tr>`).join('')}
+              </tbody></table></div>`
+              : '<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">No expenses yet.</div></div>'}
+          </div>
+          ${activityHtml}`;
+        } catch (e) {
+          document.getElementById('dash-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: GROUPS
+      // ══════════════════════════════════════════
+      async function renderGroups() {
+        const pg = document.getElementById('page-groups');
+        pg.innerHTML = `
+        <div class="page-title">👥 Groups</div>
+        <div class="page-sub">Create, join, and manage your expense groups</div>
+        <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showCreateGroupModal()">➕ Create Group</button>
+          <button class="btn btn-ghost" onclick="showJoinGroupModal()">🔗 Join by ID</button>
+          <button class="btn btn-ghost" onclick="showAddMemberModal()">➕ Add Member</button>
+        </div>
+        <div id="groups-list"><div class="spinner"></div></div>`;
+        await loadGroupsList();
+      }
+
+      async function loadGroupsList() {
+        loading('groups-list');
+        try {
+          await loadGroups();
+          const el = document.getElementById('groups-list');
+          if (!STATE.groups.length) {
+            el.innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">You're not in any group yet. Create or join one above.</div></div>`;
+            return;
+          }
+          el.innerHTML = `
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Group Name</th><th>Created By</th><th>Created At</th><th>Members</th></tr></thead>
+                <tbody>
+                  ${STATE.groups
+                    .map(
+                      (g) => `
+                    <tr>
+                      <td><span class="badge badge-purple">#${g.group_id}</span></td>
+                      <td style="font-weight:600">${g.group_name || g.name}</td>
+                      <td>${g.creator_name || '–'}</td>
+                      <td style="color:var(--muted)">${fmtDate(g.created_at)}</td>
+                      <td><button class="btn btn-ghost btn-sm" onclick="showGroupMembers(${g.group_id},'${(g.group_name || g.name).replace(/'/g, "\\'")}')">👁 Members</button></td>
+                    </tr>`,
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        } catch (e) {
+          document.getElementById('groups-list').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      function showCreateGroupModal() {
+        showModal(`<div class="modal">
+        <div class="modal-title">➕ Create New Group</div>
+        <div class="form-group"><label>Group Name</label><input id="cg-name" type="text" placeholder="e.g. Trip to Lahore" /></div>
+        <div class="form-group"><label>Description (optional)</label><textarea id="cg-desc" placeholder="What is this group for?"></textarea></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doCreateGroup()">Create</button>
+        </div>
+      </div>`);
+      }
+
+      async function doCreateGroup() {
+        const name = document.getElementById('cg-name').value.trim();
+        const description = document.getElementById('cg-desc').value.trim();
+        if (!name) {
+          toast('Group name is required', 'error');
+          return;
+        }
+        try {
+          await api('POST', '/groups', { name, description });
+          toast(`Group "${name}" created!`);
+          closeModal();
+          await loadGroupsList();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      function showJoinGroupModal() {
+        showModal(`<div class="modal">
+        <div class="modal-title">🔗 Join a Group</div>
+        <div class="form-group"><label>Group ID</label><input id="jg-id" type="number" min="1" placeholder="Enter the group ID" /></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doJoinGroup()">Join</button>
+        </div>
+      </div>`);
+      }
+
+      async function doJoinGroup() {
+        const gid = parseInt(document.getElementById('jg-id').value);
+        if (!gid || gid < 1) {
+          toast('Enter a valid group ID', 'error');
+          return;
+        }
+        try {
+          const d = await api('POST', '/groups/join', { group_id: gid });
+          toast(d.message || 'Joined group!');
+          closeModal();
+          await loadGroupsList();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      function showAddMemberModal() {
+        if (!STATE.groups.length) {
+          toast('Create or join a group first', 'error');
+          return;
+        }
+        const opts = STATE.groups.map((g) =>
+          `<option value="${g.group_id}">${g.group_name || g.name}</option>`).join('');
+        showModal(`<div class="modal">
+        <div class="modal-title">➕ Add Member to Group</div>
+        <div class="form-group"><label>Group</label><select id="am-gid">${opts}</select></div>
+        <div class="form-group"><label>Member Email</label>
+          <input id="am-email" type="email" placeholder="user@example.com" /></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doAddMember()">Add</button>
+        </div></div>`);
+      }
+
+      async function doAddMember() {
+        const gid = parseInt(document.getElementById('am-gid').value);
+        const email = document.getElementById('am-email').value.trim();
+        if (!email) { toast('Email is required', 'error'); return; }
+        try {
+          const d = await api('POST', `/groups/${gid}/members`, { email });
+          toast(d.message || 'Member added!');
+          closeModal();
+        } catch (e) { toast(e.message, 'error'); }
+      }
+
+      async function showGroupMembers(gid, name) {
+        showModal(`<div class="modal">
+        <div class="modal-title">👥 Members of "${name}"</div>
+        <div id="members-body"><div style="text-align:center;padding:20px"><div class="spinner"></div></div></div>
+        <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+      </div>`);
+        try {
+          const members = await api('GET', `/groups/${gid}/members`);
+          document.getElementById('members-body').innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+            <tbody>
+              ${members
+                .map(
+                  (m) => `<tr>
+                <td style="font-weight:600">${m.name}</td>
+                <td style="color:var(--muted)">${m.email}</td>
+                <td style="color:var(--muted)">${fmtDate(m.joined_at)}</td>
+              </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table></div>`;
+        } catch (e) {
+          document.getElementById('members-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: EXPENSES
+      // ══════════════════════════════════════════
+      async function renderExpenses() {
+        const pg = document.getElementById('page-expenses');
+        pg.innerHTML = `
+        <div class="page-title">💸 Expenses</div>
+        <div class="page-sub">Track and split expenses across your groups</div>
+        <div id="exp-group-bar"></div>
+        <div id="exp-body"></div>`;
+        buildGroupBar(
+          'exp-group-bar',
+          `<button class="btn btn-primary" onclick="showAddExpenseModal()">➕ Add Expense</button>`,
+          (g) => loadExpenses(g),
+        );
+      }
+
+      async function loadExpenses(group) {
+        if (!group) return;
+        loading('exp-body');
+        try {
+          const expenses = await api(
+            'GET',
+            `/groups/${group.group_id}/expenses`,
+          );
+          const el = document.getElementById('exp-body');
+          if (!expenses.length) {
+            el.innerHTML = `<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">No expenses yet. Add one above!</div></div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card">
+          <div class="card-title">Expense History</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Description</th><th>Amount</th><th>Paid By</th><th>Date</th><th>Splits</th></tr></thead>
+            <tbody>
+              ${expenses
+                .map(
+                  (e) => `<tr>
+                <td><span class="badge badge-purple">${e.expense_id}</span></td>
+                <td style="font-weight:600">${e.description}</td>
+                <td>${pkr(e.amount)}</td>
+                <td>${e.paid_by_name}</td>
+                <td style="color:var(--muted)">${fmtDate(e.created_at)}</td>
+                <td><button class="btn btn-ghost btn-sm" onclick="showSplits(${e.expense_id},'${e.description.replace(/'/g, "\\'")}')">🔍 View</button></td>
+              </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table></div>
+        </div>`;
+        } catch (e) {
+          document.getElementById('exp-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      async function showAddExpenseModal() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        let members = [];
+        try {
+          members = await api('GET', `/groups/${gid}/members`);
+        } catch (e) {
+          toast(e.message, 'error');
+          return;
+        }
+
+        const payerRows = members.map((m) => `
+          <div class="payer-row" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <input type="checkbox" class="payer-chk" data-uid="${m.user_id}"
+              ${m.user_id === STATE.user.user_id ? 'checked' : ''}
+              onchange="updatePayerTotal()" style="width:auto" />
+            <span style="flex:1;font-size:14px">${m.name}${m.user_id === STATE.user.user_id ? ' (you)' : ''}</span>
+            <input type="number" class="payer-amt" data-uid="${m.user_id}"
+              min="0" step="0.01" placeholder="0" style="width:110px"
+              ${m.user_id === STATE.user.user_id ? '' : 'disabled'}
+              oninput="updatePayerTotal()" />
+          </div>`).join('');
+
+        showModal(`<div class="modal" style="max-width:500px">
+        <div class="modal-title">➕ Add Expense</div>
+        <div class="form-group"><label>Description</label>
+          <input id="ae-desc" type="text" placeholder="e.g. Dinner at Cafe" /></div>
+        <div class="form-group"><label>Total Bill Amount (PKR)</label>
+          <input id="ae-amount" type="number" min="0.01" step="0.01" placeholder="0.00"
+            oninput="updatePayerTotal()" /></div>
+        <div class="form-group">
+          <label>Who Paid? (check all who contributed)</label>
+          <div id="payer-list" style="margin-top:8px">${payerRows}</div>
+          <p id="payer-hint" style="font-size:12px;color:var(--muted);margin-top:8px">
+            Payer total: PKR 0.00 — must match bill amount
+          </p>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px">
+          Split equally among all ${members.length} members.
+          Debts calculated automatically based on who paid vs their share.
+        </p>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doAddExpense(${gid})">Add Expense</button>
+        </div></div>`);
+        updatePayerTotal();
+      }
+
+      function updatePayerTotal() {
+        const total = parseFloat(document.getElementById('ae-amount')?.value) || 0;
+        document.querySelectorAll('.payer-chk').forEach((chk) => {
+          const amt = document.querySelector(`.payer-amt[data-uid="${chk.dataset.uid}"]`);
+          if (amt) {
+            amt.disabled = !chk.checked;
+            if (!chk.checked) amt.value = '';
+            else if (!amt.value && chk.checked && document.querySelectorAll('.payer-chk:checked').length === 1) {
+              amt.value = total > 0 ? total.toFixed(2) : '';
+            }
+          }
+        });
+        let paid = 0;
+        document.querySelectorAll('.payer-chk:checked').forEach((chk) => {
+          const v = parseFloat(document.querySelector(`.payer-amt[data-uid="${chk.dataset.uid}"]`)?.value) || 0;
+          paid += v;
+        });
+        const hint = document.getElementById('payer-hint');
+        if (hint) {
+          const ok = Math.abs(paid - total) < 0.02 && total > 0 && paid > 0;
+          hint.textContent = `Payer total: ${pkr(paid)} / Bill: ${pkr(total)}${ok ? ' ✓' : total > 0 ? ' — amounts must match' : ''}`;
+          hint.style.color = ok ? 'var(--green)' : 'var(--muted)';
+        }
+      }
+
+      async function doAddExpense(gid) {
+        const description = document.getElementById('ae-desc').value.trim();
+        const amount = parseFloat(document.getElementById('ae-amount').value);
+        if (!description) { toast('Description is required', 'error'); return; }
+        if (!amount || amount <= 0) { toast('Enter a valid amount', 'error'); return; }
+
+        const payers = [];
+        document.querySelectorAll('.payer-chk:checked').forEach((chk) => {
+          const v = parseFloat(document.querySelector(`.payer-amt[data-uid="${chk.dataset.uid}"]`)?.value) || 0;
+          if (v > 0) payers.push({ user_id: parseInt(chk.dataset.uid), amount: v });
+        });
+        if (!payers.length) { toast('Select at least one payer with an amount', 'error'); return; }
+        const paid = payers.reduce((s, p) => s + p.amount, 0);
+        if (Math.abs(paid - amount) > 0.02) {
+          toast(`Payer total (${pkr(paid)}) must equal bill (${pkr(amount)})`, 'error');
+          return;
+        }
+        try {
+          const d = await api('POST', `/groups/${gid}/expenses`, { description, amount, payers });
+          toast(`Expense added! Per person: ${pkr(d.per_person)}`);
+          closeModal();
+          loadExpenses(STATE.currentGroup);
+        } catch (e) { toast(e.message, 'error'); }
+      }
+
+      async function showSplits(eid, desc) {
+        showModal(`<div class="modal">
+        <div class="modal-title">🔍 Splits for "${desc}"</div>
+        <div id="splits-body"><div style="text-align:center;padding:20px"><div class="spinner"></div></div></div>
+        <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+      </div>`);
+        try {
+          const splits = await api('GET', `/expenses/${eid}/splits`);
+          document.getElementById('splits-body').innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Member</th><th>Owes</th><th>To</th><th>Status</th></tr></thead>
+            <tbody>
+              ${splits.map((s) => `<tr>
+                <td>${s.name}</td>
+                <td>${pkr(s.amount)}</td>
+                <td style="color:var(--muted)">${s.creditor_name || '—'}</td>
+                <td>${s.is_settled ? '<span class="badge badge-green">✓ Settled</span>' : '<span class="badge badge-red">Unsettled</span>'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>`;
+        } catch (e) {
+          document.getElementById('splits-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: BALANCES
+      // ══════════════════════════════════════════
+      async function renderBalances() {
+        const pg = document.getElementById('page-balances');
+        pg.innerHTML = `
+        <div class="page-title">⚖️ Balances</div>
+        <div class="page-sub">Individual summary, group balances, payments &amp; manual debts</div>
+        <div id="bal-group-bar"></div>
+        <div id="bal-body"></div>`;
+        buildGroupBar('bal-group-bar',
+          `<button class="btn btn-primary" onclick="showManualDebtModal()">📝 Manual Debt</button>
+           <button class="btn btn-ghost" onclick="showPaymentModal()">💳 Record Payment</button>`,
+          (g) => loadBalances(g));
+      }
+
+      async function loadBalances(group) {
+        if (!group) return;
+        loading('bal-body');
+        try {
+          const gid = group.group_id;
+          const [bal, members] = await Promise.all([
+            api('GET', `/groups/${gid}/balance`),
+            api('GET', `/groups/${gid}/member-balances`),
+          ]);
+          const {
+            paid = 0,
+            owed = 0,
+            net = 0,
+            you_owe = 0,
+            owed_to_you = 0,
+            debts = [],
+            credits = [],
+          } = bal;
+
+          const netVal = parseFloat(net);
+          const netColor = netVal > 0 ? 'green' : netVal < 0 ? 'red' : '';
+          const netLabel =
+            netVal > 0
+              ? '✅ You are owed'
+              : netVal < 0
+                ? '⚠️ You owe'
+                : '✅ You are even';
+
+          let debtsHtml = '',
+            creditsHtml = '';
+
+          if (Array.isArray(debts) && debts.length) {
+            debtsHtml = `<div class="card section-gap">
+            <div class="card-title">⚠️ You Owe</div>
+            ${debts
+              .map(
+                (d) => `<div class="debt-row">
+              <div>
+                <div style="font-weight:600">${d.creditor_name}</div>
+                <div style="font-size:12px;color:var(--muted)">${d.description}</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-weight:700;color:var(--red)">${pkr(d.amount)}</div>
+                <button class="btn btn-success btn-sm" style="margin-top:6px" onclick="doSettle(${gid},${d.split_id},${d.creditor_id},'${d.description.replace(/'/g, "\\'")}',${d.amount})">✓ Settle</button>
+              </div>
+            </div>`,
+              )
+              .join('')}
+          </div>`;
+          }
+
+          if (Array.isArray(credits) && credits.length) {
+            creditsHtml = `<div class="card section-gap">
+            <div class="card-title">✅ Owed to You</div>
+            ${credits
+              .map(
+                (c) => `<div class="debt-row">
+              <div>
+                <div style="font-weight:600">${c.debtor_name}</div>
+                <div style="font-size:12px;color:var(--muted)">${c.description}</div>
+              </div>
+              <div style="font-weight:700;color:var(--green)">${pkr(c.amount)}</div>
+            </div>`,
+              )
+              .join('')}
+          </div>`;
+          }
+
+          document.getElementById('bal-body').innerHTML = `
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total You Paid</div>
+              <div class="stat-val purple">${pkr(paid)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Your Total Share</div>
+              <div class="stat-val">${pkr(owed)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">You Owe (unsettled)</div>
+              <div class="stat-val red">${pkr(you_owe)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Owed to You</div>
+              <div class="stat-val green">${pkr(owed_to_you)}</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Net Balance</div>
+            <div style="font-size:28px;font-weight:800;color:var(--${netColor || 'text'});margin-top:8px">${netLabel}: ${pkr(Math.abs(netVal))}</div>
+          </div>
+          ${debtsHtml}
+          ${creditsHtml}
+          <div class="card section-gap">
+            <div class="card-title">👥 All Member Balances</div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Name</th><th>Paid</th><th>Share</th><th>Net</th></tr></thead>
+              <tbody>${(members || []).map((m) => `
+                <tr>
+                  <td style="font-weight:600">${m.name}${m.user_id === STATE.user.user_id ? ' (you)' : ''}</td>
+                  <td>${pkr(m.paid)}</td>
+                  <td>${pkr(m.owed)}</td>
+                  <td>${pkr(m.net)}</td>
+                </tr>`).join('')}</tbody>
+            </table></div>
+          </div>
+          ${!debtsHtml && !creditsHtml ? `<div class="card section-gap"><div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">All settled up in this group!</div></div></div>` : ''}
+        `;
+        } catch (e) {
+          document.getElementById('bal-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      async function doSettle(gid, split_id, paid_to, desc, amount) {
+        if (!confirm(`Settle ${pkr(amount)} for "${desc}"?`)) return;
+        try {
+          await api('POST', `/groups/${gid}/payments`, {
+            split_ids: [split_id],
+            paid_to,
+            amount,
+          });
+          toast('Payment recorded!');
+          loadBalances(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showManualDebtModal() {
+        if (!STATE.currentGroup) { toast('Select a group first', 'error'); return; }
+        const gid = STATE.currentGroup.group_id;
+        const members = await api('GET', `/groups/${gid}/members`);
+        const opts = members.map((m) =>
+          `<option value="${m.user_id}">${m.name}</option>`).join('');
+        showModal(`<div class="modal">
+        <div class="modal-title">📝 Manual Debt (A owes B)</div>
+        <div class="form-group"><label>Debtor (owes money)</label><select id="md-debtor">${opts}</select></div>
+        <div class="form-group"><label>Creditor (is owed)</label><select id="md-creditor">${opts}</select></div>
+        <div class="form-group"><label>Amount (PKR)</label><input id="md-amount" type="number" min="0.01" step="0.01" /></div>
+        <div class="form-group"><label>Description</label><input id="md-desc" type="text" placeholder="e.g. Borrowed cash" /></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doManualDebt(${gid})">Record</button>
+        </div></div>`);
+      }
+
+      async function doManualDebt(gid) {
+        const debtor_id = parseInt(document.getElementById('md-debtor').value);
+        const creditor_id = parseInt(document.getElementById('md-creditor').value);
+        const amount = parseFloat(document.getElementById('md-amount').value);
+        const description = document.getElementById('md-desc').value.trim();
+        if (debtor_id === creditor_id) { toast('Debtor and creditor must differ', 'error'); return; }
+        if (!amount || amount <= 0) { toast('Enter a valid amount', 'error'); return; }
+        try {
+          await api('POST', `/groups/${gid}/manual-debt`, { debtor_id, creditor_id, amount, description });
+          toast('Manual debt recorded!');
+          closeModal();
+          loadBalances(STATE.currentGroup);
+        } catch (e) { toast(e.message, 'error'); }
+      }
+
+      async function showPaymentModal() {
+        if (!STATE.currentGroup) { toast('Select a group first', 'error'); return; }
+        const gid = STATE.currentGroup.group_id;
+        const members = await api('GET', `/groups/${gid}/members`);
+        const others = members.filter((m) => m.user_id !== STATE.user.user_id);
+        const opts = others.map((m) =>
+          `<option value="${m.user_id}">${m.name}</option>`).join('');
+        showModal(`<div class="modal">
+        <div class="modal-title">💳 Record Payment</div>
+        <div class="form-group"><label>Pay to</label><select id="pay-to">${opts}</select></div>
+        <div class="form-group"><label>Amount (PKR)</label><input id="pay-amount" type="number" min="0.01" step="0.01" /></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doPayment(${gid})">Record</button>
+        </div></div>`);
+      }
+
+      async function doPayment(gid) {
+        const paid_to = parseInt(document.getElementById('pay-to').value);
+        const amount = parseFloat(document.getElementById('pay-amount').value);
+        if (!amount || amount <= 0) { toast('Enter a valid amount', 'error'); return; }
+        try {
+          await api('POST', `/groups/${gid}/payments`, { paid_to, amount });
+          toast('Payment recorded!');
+          closeModal();
+          loadBalances(STATE.currentGroup);
+        } catch (e) { toast(e.message, 'error'); }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: LEDGER
+      // ══════════════════════════════════════════
+      async function renderLedger() {
+        const pg = document.getElementById('page-ledger');
+        pg.innerHTML = `
+        <div class="page-title">📒 Debt Ledger</div>
+        <div class="page-sub">Who owes whom — unsettled debts and payment history</div>
+        <div id="ledger-group-bar"></div>
+        <div id="ledger-body"></div>`;
+        buildGroupBar('ledger-group-bar', '', (g) => loadLedger(g));
+      }
+
+      async function loadLedger(group) {
+        if (!group) return;
+        loading('ledger-body');
+        try {
+          const data = await api('GET', `/groups/${group.group_id}/ledger`);
+          const ledger = data.ledger || [];
+          const settlements = data.settlements || [];
+          document.getElementById('ledger-body').innerHTML = `
+          <div class="card">
+            <div class="card-title">Unsettled Debts</div>
+            ${ledger.length ? `<div class="table-wrap"><table>
+              <thead><tr><th>Debtor</th><th>→ Creditor</th><th>Amount</th><th>For</th><th>Action</th></tr></thead>
+              <tbody>${ledger.map((r) => `
+                <tr>
+                  <td>${r.debtor_name}</td>
+                  <td>${r.creditor_name}</td>
+                  <td>${pkr(r.amount)}</td>
+                  <td style="color:var(--muted)">${r.description}</td>
+                  <td>${r.debtor_id === STATE.user.user_id
+                    ? `<button class="btn btn-success btn-sm" onclick="doSettle(${group.group_id},${r.split_id},${r.creditor_id},'${String(r.description).replace(/'/g,"\\'")}',${r.amount})">Pay</button>`
+                    : '—'}</td>
+                </tr>`).join('')}</tbody></table></div>`
+              : '<div class="empty"><div class="empty-text">No unsettled debts.</div></div>'}
+          </div>
+          <div class="card section-gap">
+            <div class="card-title">Payment History</div>
+            ${settlements.length ? `<div class="table-wrap"><table>
+              <thead><tr><th>From</th><th>To</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody>${settlements.map((s) => `
+                <tr><td>${s.paid_by_name}</td><td>${s.paid_to_name}</td>
+                <td>${pkr(s.amount)}</td><td style="color:var(--muted)">${fmtDate(s.settled_at)}</td></tr>`).join('')}
+              </tbody></table></div>`
+              : '<div class="empty"><div class="empty-text">No payments recorded yet.</div></div>'}
+          </div>`;
+        } catch (e) {
+          document.getElementById('ledger-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: USERS
+      // ══════════════════════════════════════════
+      async function renderUsers() {
+        const pg = document.getElementById('page-users');
+        pg.innerHTML = `
+        <div class="page-title">👤 Users</div>
+        <div class="page-sub">All registered users in SplitMate</div>
+        <div id="users-body"><div class="spinner"></div></div>`;
+        try {
+          const users = await api('GET', '/users');
+          document.getElementById('users-body').innerHTML = users.length
+            ? `<div class="card"><div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+              <tbody>${users.map((u) => `
+                <tr>
+                  <td><span class="badge badge-purple">#${u.user_id}</span></td>
+                  <td style="font-weight:600">${u.name}${u.user_id === STATE.user.user_id ? ' (you)' : ''}</td>
+                  <td style="color:var(--muted)">${u.email}</td>
+                  <td style="color:var(--muted)">${fmtDate(u.created_at)}</td>
+                </tr>`).join('')}</tbody></table></div></div>`
+            : '<div class="empty"><div class="empty-text">No users yet.</div></div>';
+        } catch (e) {
+          document.getElementById('users-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: TRIPS
+      // ══════════════════════════════════════════
+      async function renderTrips() {
+        const pg = document.getElementById('page-trips');
+        pg.innerHTML = `
+        <div class="page-title">✈️ Trip Planning</div>
+        <div class="page-sub">Plan group trips and track member budgets</div>
+        <div id="trip-group-bar"></div>
+        <div id="trip-body"></div>`;
+        buildGroupBar(
+          'trip-group-bar',
+          `<button class="btn btn-primary" onclick="showCreateTripModal()">➕ Create Trip</button>`,
+          (g) => loadTrips(g),
+        );
+      }
+
+      async function loadTrips(group) {
+        if (!group) return;
+        loading('trip-body');
+        try {
+          const trips = await api('GET', `/groups/${group.group_id}/trips`);
+          const el = document.getElementById('trip-body');
+          if (!trips.length) {
+            el.innerHTML = `<div class="empty"><div class="empty-icon">✈️</div><div class="empty-text">No trips yet. Create one above!</div></div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card">
+          <div class="card-title">Trips</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Destination</th><th>Date</th><th>Est. Budget</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${trips
+                .map(
+                  (t) => `<tr>
+                <td><span class="badge badge-purple">${t.trip_id}</span></td>
+                <td style="font-weight:600">📍 ${t.destination}</td>
+                <td>${fmtDate(t.trip_date).slice(0, 10)}</td>
+                <td>${t.estimated_budget ? pkr(t.estimated_budget) : '<span class="badge badge-yellow">Not set</span>'}</td>
+                <td style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn btn-ghost btn-sm" onclick="showTripSummary(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">📊 Summary</button>
+                  <button class="btn btn-primary btn-sm" onclick="showTripPlan(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">🤖 AI Plan</button>
+                  <button class="btn btn-ghost btn-sm" onclick="showSetAvailModal(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">📝 Set Availability</button>
+                </td>
+              </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table></div>
+        </div>`;
+        } catch (e) {
+          document.getElementById('trip-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      function showCreateTripModal() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        showModal(`<div class="modal">
+        <div class="modal-title">✈️ Create Trip</div>
+        <div class="form-group"><label>Destination</label><input id="ct-dest" type="text" placeholder="e.g. Islamabad" /></div>
+        <div class="form-group"><label>Trip Date</label><input id="ct-date" type="date" /></div>
+        <div class="form-group"><label>Estimated Budget (PKR, optional)</label><input id="ct-budget" type="number" min="0" step="0.01" placeholder="Leave blank to skip" /></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doCreateTrip()">Create</button>
+        </div>
+      </div>`);
+        document.getElementById('ct-date').value = new Date()
+          .toISOString()
+          .slice(0, 10);
+      }
+
+      async function doCreateTrip() {
+        const destination = document.getElementById('ct-dest').value.trim();
+        const trip_date = document.getElementById('ct-date').value;
+        const budgetRaw = document.getElementById('ct-budget').value.trim();
+        const estimated_budget = budgetRaw ? parseFloat(budgetRaw) : null;
+        if (!destination) {
+          toast('Destination is required', 'error');
+          return;
+        }
+        if (!trip_date) {
+          toast('Trip date is required', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        try {
+          await api('POST', `/groups/${gid}/trips`, {
+            destination,
+            trip_date,
+            estimated_budget,
+          });
+          toast(`Trip to "${destination}" created!`);
+          closeModal();
+          loadTrips(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showTripPlan(tid, dest) {
+        showModal(`<div class="modal" style="max-width:640px">
+        <div class="modal-title">🤖 AI Trip Plan — ${dest}</div>
+        <div id="tp-body"><div style="text-align:center;padding:24px"><div class="spinner"></div></div></div>
+        <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+      </div>`);
+        try {
+          const p = await api('GET', `/trips/${tid}/plan`);
+          const members = p.members || [];
+          const feasible = p.feasible;
+          const verdictClass = feasible ? 'green' : 'yellow';
+
+          document.getElementById('tp-body').innerHTML = `
+          <div style="margin-bottom:16px;padding:12px;border-radius:8px;background:var(--surface2)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <div style="font-weight:600;color:var(--${verdictClass})">${p.verdict || 'Analysis complete'}</div>
+              ${p.trip_score != null ? `<span class="badge badge-${p.trip_score >= 75 ? 'green' : p.trip_score >= 50 ? 'yellow' : 'red'}">${p.trip_score}/100 ${p.trip_score_label || ''}</span>` : ''}
+            </div>
+            <div style="color:var(--muted);font-size:0.9rem">${p.suggestion || ''}</div>
+            ${(p.action_items && p.action_items.length) ? `<ul class="plan-reasons" style="margin-top:8px">${p.action_items.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}
+          </div>
+          <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+            <div class="stat-card" style="flex:1"><div class="stat-label">Available</div>
+              <div class="stat-val green">${p.available_count || 0}</div></div>
+            <div class="stat-card" style="flex:1"><div class="stat-label">Recommended to go</div>
+              <div class="stat-val purple">${p.going_count || 0}</div></div>
+            ${p.per_person_estimate != null ? `<div class="stat-card" style="flex:1"><div class="stat-label">Est. per person</div>
+              <div class="stat-val yellow">${pkr(p.per_person_estimate)}</div></div>` : ''}
+            ${p.recommended_budget != null ? `<div class="stat-card" style="flex:1"><div class="stat-label">Min comfortable budget</div>
+              <div class="stat-val yellow">${pkr(p.recommended_budget)}</div></div>` : ''}
+            ${p.affordability_pct != null ? `<div class="stat-card" style="flex:1"><div class="stat-label">Group can afford</div>
+              <div class="stat-val ${p.affordability_pct >= 80 ? 'green' : 'yellow'}">${p.affordability_pct}%</div></div>` : ''}
+            ${p.group_pool != null ? `<div class="stat-card" style="flex:1"><div class="stat-label">Group pool</div>
+              <div class="stat-val">${pkr(p.group_pool)}</div></div>` : ''}
+          </div>
+          ${(p.settle_first && p.settle_first.length) ? `<div style="margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(239,68,68,0.08);font-size:0.85rem">
+            <strong>Settle first:</strong> ${p.settle_first.map((s) => `${s.name} (${pkr(s.you_owe)})`).join(', ')}
+          </div>` : ''}
+          ${(p.cost_breakdown && Object.keys(p.cost_breakdown).length) ? `<div style="margin-bottom:16px;font-size:0.85rem;color:var(--muted)">
+            <div class="card-title" style="margin-bottom:6px">Suggested budget split</div>
+            Accommodation ${pkr(p.cost_breakdown.accommodation)} · Transport ${pkr(p.cost_breakdown.transport)} · Food ${pkr(p.cost_breakdown.food)} · Activities ${pkr(p.cost_breakdown.activities)}
+          </div>` : ''}
+          <div class="card-title" style="margin-bottom:8px">Member readiness scores</div>
+          ${members.length ? members.map((m) => `
+            <div class="plan-member">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <div>
+                  <strong>${m.name}</strong>
+                  ${m.is_available ? '<span class="badge badge-green" style="margin-left:6px">Available</span>' : '<span class="badge badge-red" style="margin-left:6px">Unavailable</span>'}
+                </div>
+                <div style="text-align:right">
+                  <span class="badge badge-${m.score_color === 'green' ? 'green' : m.score_color === 'yellow' ? 'yellow' : 'red'}">${m.readiness_score}/100</span>
+                  <div style="font-size:0.8rem;color:var(--muted)">${m.readiness_label || ''}</div>
+                </div>
+              </div>
+              <div class="score-bar"><div class="score-bar-fill ${m.score_color || 'yellow'}" style="width:${Math.min(100, m.readiness_score || 0)}%"></div></div>
+              <div style="display:flex;gap:12px;margin-top:8px;font-size:0.85rem;flex-wrap:wrap;color:var(--muted)">
+                <span>Max budget: ${m.max_budget != null ? pkr(m.max_budget) : '—'}</span>
+                <span>Effective: ${pkr(m.effective_contribution || 0)}</span>
+                <span>Owes: ${pkr(m.you_owe || 0)}</span>
+                <span>Reliability: ${m.reliability_pct != null ? m.reliability_pct + '%' : '—'}</span>
+              </div>
+              ${(m.reasons && m.reasons.length) ? `<ul class="plan-reasons">${m.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` : ''}
+            </div>`).join('') : '<p style="color:var(--muted)">No group members found.</p>'}`;
+        } catch (e) {
+          document.getElementById('tp-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      async function showTripSummary(tid, dest) {
+        showModal(`<div class="modal" style="max-width:520px">
+        <div class="modal-title">📊 Trip Summary — ${dest}</div>
+        <div id="ts-body"><div style="text-align:center;padding:24px"><div class="spinner"></div></div></div>
+        <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+      </div>`);
+        try {
+          const s = await api('GET', `/trips/${tid}/summary`);
+          const members = s.members || [];
+          if (!members.length) {
+            document.getElementById('ts-body').innerHTML =
+              '<p style="color:var(--muted)">No members have set availability yet.</p>';
+            return;
+          }
+          const recommended = s.recommended_budget;
+
+          document.getElementById('ts-body').innerHTML = `
+          <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+            <div class="stat-card" style="flex:1"><div class="stat-label">Available</div>
+              <div class="stat-val green">${s.available_count || 0}</div></div>
+            <div class="stat-card" style="flex:1"><div class="stat-label">Unavailable</div>
+              <div class="stat-val red">${s.unavailable_count || 0}</div></div>
+            ${recommended != null ? `<div class="stat-card" style="flex:1"><div class="stat-label">Recommended Budget</div>
+              <div class="stat-val purple">${pkr(recommended)}</div></div>` : ''}
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Max Budget</th><th>Available</th></tr></thead>
+            <tbody>${members.map((m) => `
+              <tr><td>${m.name}</td>
+              <td>${m.max_budget != null ? pkr(m.max_budget) : '<span class="badge badge-yellow">Not set</span>'}</td>
+              <td>${m.is_available ? '<span class="badge badge-green">✓ Yes</span>' : '<span class="badge badge-red">✗ No</span>'}</td>
+              </tr>`).join('')}</tbody></table></div>`;
+        } catch (e) {
+          document.getElementById('ts-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      function showSetAvailModal(tid, dest) {
+        showModal(`<div class="modal">
+        <div class="modal-title">📝 Set Availability — ${dest}</div>
+        <div class="form-group"><label>Your Max Budget (PKR)</label><input id="sa-budget" type="number" min="0.01" step="0.01" placeholder="e.g. 15000" /></div>
+        <div class="form-group">
+          <label>Are you available?</label>
+          <select id="sa-avail"><option value="true">✅ Yes, I'm available</option><option value="false">❌ No, I can't make it</option></select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doSetAvail(${tid})">Save</button>
+        </div>
+      </div>`);
+      }
+
+      async function doSetAvail(tid) {
+        const max_budget = parseFloat(
+          document.getElementById('sa-budget').value,
+        );
+        const is_available =
+          document.getElementById('sa-avail').value === 'true';
+        if (!max_budget || max_budget <= 0) {
+          toast('Enter a valid budget', 'error');
+          return;
+        }
+        try {
+          await api('POST', `/trips/${tid}/availability`, {
+            max_budget,
+            is_available,
+          });
+          toast('Availability saved!');
+          closeModal();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: DATABASE MONITOR (ADMS)
+      // ══════════════════════════════════════════
+      async function renderDatabase() {
+        const pg = document.getElementById('page-database');
+        pg.innerHTML = `
+        <div class="page-title">🗄️ Database Monitor</div>
+        <div class="page-sub">ADMS hybrid architecture — MySQL (relational) + MongoDB (logs &amp; sessions)</div>
+        <div id="db-body"><div class="spinner"></div></div>`;
+        loading('db-body');
+        try {
+          const [overview, logs, audit] = await Promise.all([
+            api('GET', '/admin/db-overview'),
+            api('GET', '/admin/logs?limit=30'),
+            api('GET', '/admin/audit-trail?limit=20'),
+          ]);
+          const mc = overview.mysql?.table_counts || {};
+          const ms = overview.mongodb?.stats || {};
+          const adms = overview.mysql?.adms_features || {};
+          const online = overview.online_users || [];
+
+          document.getElementById('db-body').innerHTML = `
+          <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+            <div class="stat-card" style="flex:1"><div class="stat-label">MySQL Tables</div>
+              <div class="stat-val purple">${Object.keys(mc).length}</div></div>
+            <div class="stat-card" style="flex:1"><div class="stat-label">MongoDB Logs</div>
+              <div class="stat-val green">${ms.total_logs || 0}</div></div>
+            <div class="stat-card" style="flex:1"><div class="stat-label">Logs Today</div>
+              <div class="stat-val yellow">${ms.logs_today || 0}</div></div>
+            <div class="stat-card" style="flex:1"><div class="stat-label">Online Now</div>
+              <div class="stat-val green">${online.length}</div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">👤 Who is online right now</div>
+            ${online.length ? `<div class="table-wrap"><table>
+              <thead><tr><th>Name</th><th>Email</th><th>Last seen</th><th>Logged in</th></tr></thead>
+              <tbody>${online.map((u) => `
+                <tr><td><strong>${u.user_name}</strong></td>
+                <td>${u.email || '—'}</td>
+                <td>${fmtDate(u.last_seen)}</td>
+                <td>${fmtDate(u.logged_in_at)}</td></tr>`).join('')}
+              </tbody></table></div>` :
+              '<p style="color:var(--muted);padding:8px 0">No active users in the last 5 minutes.</p>'}
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+            <div class="card">
+              <div class="card-title">🐬 MySQL — Relational (3NF)</div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Table</th><th>Rows</th></tr></thead>
+                <tbody>${Object.entries(mc).map(([t, n]) =>
+                  `<tr><td>${t}</td><td><span class="badge badge-purple">${n}</span></td></tr>`
+                ).join('')}</tbody>
+              </table></div>
+            </div>
+            <div class="card">
+              <div class="card-title">🍃 MongoDB — NoSQL</div>
+              <p style="color:var(--muted);font-size:0.85rem;margin-bottom:12px">DB: <strong>${overview.mongodb?.database || 'splitmate_logs'}</strong></p>
+              <div class="pref-row"><div class="pref-key">activity_logs</div><div class="pref-val">${ms.total_logs || 0}</div></div>
+              <div class="pref-row"><div class="pref-key">user_preferences</div><div class="pref-val">${ms.preference_docs || 0}</div></div>
+              <div class="pref-row"><div class="pref-key">active_sessions</div><div class="pref-val">${online.length}</div></div>
+              ${ms.by_action && Object.keys(ms.by_action).length ? `
+              <div style="margin-top:12px;font-size:0.85rem;color:var(--muted)">By action:</div>
+              ${Object.entries(ms.by_action).map(([a, c]) =>
+                `<div class="pref-row"><div class="pref-key">${a}</div><div class="pref-val">${c}</div></div>`
+              ).join('')}` : ''}
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">📐 ADMS Features Installed</div>
+            <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:0.9rem">
+              <div><strong>Views:</strong> ${(adms.views || []).join(', ') || '—'}</div>
+              <div><strong>Procedures:</strong> ${(adms.procedures || []).join(', ') || '—'}</div>
+              <div><strong>Triggers:</strong> ${(adms.triggers || []).join(', ') || '—'}</div>
+              <div><strong>Indexes:</strong> ${adms.indexes_count || 0}</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">📋 MongoDB Activity Logs (latest 30)</div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody>${logs.length ? logs.map((l) => `
+                <tr><td style="white-space:nowrap">${fmtDate(l.timestamp)}</td>
+                <td>${l.user_name || l.user_id}</td>
+                <td><span class="badge badge-purple">${l.action}</span></td>
+                <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis">${l.details || ''}</td></tr>
+              `).join('') : '<tr><td colspan="4" style="color:var(--muted)">No logs yet</td></tr>'}
+              </tbody></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🔒 MySQL Audit Trail (triggers)</div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Time</th><th>Table</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody>${audit.length ? audit.map((a) => `
+                <tr><td style="white-space:nowrap">${fmtDate(a.created_at)}</td>
+                <td>${a.table_name}</td>
+                <td><span class="badge badge-green">${a.action}</span></td>
+                <td>${a.details || ''}</td></tr>
+              `).join('') : '<tr><td colspan="4" style="color:var(--muted)">No audit entries yet — add expenses or settlements to populate</td></tr>'}
+              </tbody></table></div>
+          </div>
+
+          <div style="margin-top:12px;text-align:right">
+            <button class="btn btn-ghost btn-sm" onclick="renderDatabase()">🔄 Refresh</button>
+          </div>`;
+        } catch (e) {
+          document.getElementById('db-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      //  PAGE: PREFERENCES
+      // ══════════════════════════════════════════
+      async function renderPreferences() {
+        const pg = document.getElementById('page-preferences');
+        pg.innerHTML = `
+        <div class="page-title">⚙️ Preferences</div>
+        <div class="page-sub">Manage your account settings</div>
+        <div id="pref-body"><div class="spinner"></div></div>`;
+        loading('pref-body');
+        try {
+          const prefs = await api('GET', '/preferences');
+          renderPrefsView(prefs);
+        } catch (e) {
+          // API may not be implemented yet — show defaults
+          renderPrefsView({
+            preferred_currency: 'PKR',
+            default_split_method: 'equal',
+            notifications_enabled: true,
+            theme: 'dark',
+          });
+        }
+      }
+
+      function renderPrefsView(prefs) {
+        document.getElementById('pref-body').innerHTML = `
+        <div class="card" style="max-width:480px">
+          <div class="card-title">Account Settings</div>
+          <div class="pref-row">
+            <div><div class="pref-key">👤 Name</div></div>
+            <div class="pref-val">${STATE.user.name}</div>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-key">📧 Email</div></div>
+            <div class="pref-val">${STATE.user.email}</div>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-key">💱 Preferred Currency</div></div>
+            <div class="pref-val">${prefs.preferred_currency || 'PKR'}</div>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-key">✂️ Default Split Method</div></div>
+            <div class="pref-val">${prefs.default_split_method || 'equal'}</div>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-key">🔔 Notifications</div></div>
+            <div class="pref-val">${prefs.notifications_enabled ? 'On' : 'Off'}</div>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-key">🎨 Theme</div></div>
+            <div class="pref-val">${prefs.theme || 'dark'}</div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="showEditPrefsModal(${JSON.stringify(prefs).replace(/"/g, '&quot;')})">✏️ Edit Preferences</button>
+            <button class="btn btn-ghost" onclick="doDemoSeed()">🌱 Seed Demo Data</button>
+            <button class="btn btn-danger" onclick="doDemoReset()">🔄 Reset Demo</button>
+          </div>
+        </div>`;
+      }
+
+      function showEditPrefsModal(prefs) {
+        showModal(`<div class="modal">
+        <div class="modal-title">✏️ Edit Preferences</div>
+        <div class="form-group">
+          <label>Preferred Currency</label>
+          <select id="ep-currency">
+            ${['PKR', 'USD', 'EUR', 'GBP', 'INR', 'AED'].map((c) => `<option ${c === (prefs.preferred_currency || 'PKR') ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Default Split Method</label>
+          <select id="ep-split">
+            ${['equal', 'percentage', 'custom'].map((m) => `<option ${m === (prefs.default_split_method || 'equal') ? 'selected' : ''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notifications</label>
+          <select id="ep-notif">
+            <option value="true" ${prefs.notifications_enabled !== false ? 'selected' : ''}>On</option>
+            <option value="false" ${prefs.notifications_enabled === false ? 'selected' : ''}>Off</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Theme</label>
+          <select id="ep-theme">
+            <option ${(prefs.theme || 'dark') === 'dark' ? 'selected' : ''}>dark</option>
+            <option ${prefs.theme === 'light' ? 'selected' : ''}>light</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="doSavePrefs()">Save</button>
+        </div>
+      </div>`);
+      }
+
+      async function doSavePrefs() {
+        const updates = {
+          preferred_currency: document.getElementById('ep-currency').value,
+          default_split_method: document.getElementById('ep-split').value,
+          notifications_enabled:
+            document.getElementById('ep-notif').value === 'true',
+          theme: document.getElementById('ep-theme').value,
+        };
+        try {
+          await api('POST', '/preferences', updates);
+          toast('Preferences saved!');
+          closeModal();
+          renderPreferences();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function doDemoSeed() {
+        if (!confirm('Reset all data and load sample users/groups/expenses?')) return;
+        try {
+          const d = await api('POST', '/demo/seed');
+          toast(d.message || 'Demo data seeded!');
+          await doLogout();
+        } catch (e) { toast(e.message, 'error'); }
+      }
+
+      async function doDemoReset() {
+        if (!confirm('Delete ALL users, groups, expenses, and logs?')) return;
+        try {
+          await api('POST', '/demo/reset');
+          toast('Demo reset complete. Please log in again.');
+          await doLogout();
+        } catch (e) { toast(e.message, 'error'); }
+      }
+    </script>
+  </body>
+</html>
