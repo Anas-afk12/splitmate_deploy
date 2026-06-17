@@ -1,0 +1,4104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>SplitMate — Split Smarter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #080b14;
+        --surface: #0f1320;
+        --surface2: #151929;
+        --surface3: #1c2236;
+        --border: #1e2640;
+        --border2: #2a3354;
+        --accent: #6366f1;
+        --accent2: #8b5cf6;
+        --teal: #14b8a6;
+        --cyan: #06b6d4;
+        --green: #10d9a0;
+        --red: #f87171;
+        --yellow: #fbbf24;
+        --orange: #fb923c;
+        --text: #e8eaf6;
+        --muted: #6b7494;
+        --muted2: #4a5278;
+        --radius: 12px;
+        --radius-lg: 18px;
+        --radius-xl: 24px;
+        --glow: 0 0 40px rgba(99, 102, 241, 0.15);
+        --font: 'Inter', system-ui, sans-serif;
+        --font-display: 'Syne', sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        background-image:
+          radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.15) 0%, transparent 60%),
+          radial-gradient(ellipse 40% 40% at 90% 90%, rgba(20,184,166,0.08) 0%, transparent 50%),
+          radial-gradient(ellipse 30% 30% at 10% 60%, rgba(139,92,246,0.06) 0%, transparent 50%);
+        color: var(--text);
+        font-family: var(--font);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--surface);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 99px;
+      }
+      #landing {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .land-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 48px;
+        background: rgba(8, 11, 20, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        transition: all 0.3s;
+      }
+      .land-logo {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6366f1, #14b8a6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .land-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+      .land-nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: 0.2s;
+      }
+      .land-nav-links a:hover {
+        color: var(--text);
+      }
+      .nav-cta {
+        display: flex;
+        gap: 10px;
+      }
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 120px 24px 80px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 80% 60% at 50% 0%,
+            rgba(99, 102, 241, 0.12) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 80% 80%,
+            rgba(20, 184, 166, 0.08) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 40% 30% at 20% 60%,
+            rgba(139, 92, 246, 0.07) 0%,
+            transparent 60%
+          );
+      }
+      .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.4;
+        animation: float 8s ease-in-out infinite;
+      }
+      .orb1 {
+        width: 400px;
+        height: 400px;
+        background: rgba(99, 102, 241, 0.2);
+        top: -100px;
+        right: -100px;
+        animation-delay: 0s;
+      }
+      .orb2 {
+        width: 300px;
+        height: 300px;
+        background: rgba(20, 184, 166, 0.15);
+        bottom: -50px;
+        left: -80px;
+        animation-delay: 3s;
+      }
+      .orb3 {
+        width: 200px;
+        height: 200px;
+        background: rgba(139, 92, 246, 0.2);
+        top: 40%;
+        left: 10%;
+        animation-delay: 5s;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-30px) scale(1.05);
+        }
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 800px;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 99px;
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.25);
+        font-size: 13px;
+        color: var(--accent2);
+        font-weight: 500;
+        margin-bottom: 28px;
+      }
+      .hero-badge span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        display: inline-block;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .hero h1 {
+        font-family: var(--font-display);
+        font-size: clamp(42px, 7vw, 80px);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -2px;
+        margin-bottom: 24px;
+      }
+      .grad-text {
+        background: linear-gradient(
+          135deg,
+          #6366f1 0%,
+          #8b5cf6 40%,
+          #14b8a6 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .hero p {
+        font-size: clamp(16px, 2vw, 20px);
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 560px;
+        margin: 0 auto 40px;
+      }
+      .hero-btns {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .hero-stats {
+        display: flex;
+        gap: 40px;
+        justify-content: center;
+        margin-top: 60px;
+        flex-wrap: wrap;
+      }
+      .hero-stat {
+        text-align: center;
+      }
+      .hero-stat-num {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6366f1, #14b8a6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero-stat-label {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .section {
+        padding: 100px 48px;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .section-label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 16px;
+      }
+      .section-title {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 16px;
+      }
+      .section-sub {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.7;
+        max-width: 560px;
+      }
+      .feat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+        margin-top: 56px;
+      }
+      .feat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .feat-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.05),
+          transparent
+        );
+        opacity: 0;
+        transition: 0.3s;
+      }
+      .feat-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--border2);
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.3),
+          var(--glow);
+      }
+      .feat-card:hover::before {
+        opacity: 1;
+      }
+      .feat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+      .feat-icon.purple {
+        background: rgba(99, 102, 241, 0.15);
+      }
+      .feat-icon.teal {
+        background: rgba(20, 184, 166, 0.15);
+      }
+      .feat-icon.violet {
+        background: rgba(139, 92, 246, 0.15);
+      }
+      .feat-icon.cyan {
+        background: rgba(6, 182, 212, 0.15);
+      }
+      .feat-card h3 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .feat-card p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .how-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0;
+        margin-top: 56px;
+        position: relative;
+      }
+      .how-grid::before {
+        content: '';
+        position: absolute;
+        top: 32px;
+        left: 16%;
+        right: 16%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--border2),
+          transparent
+        );
+      }
+      .how-step {
+        text-align: center;
+        padding: 0 24px;
+        position: relative;
+      }
+      .how-num {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        margin: 0 auto 20px;
+        box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+      }
+      .how-step h3 {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .how-step p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .dest-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-top: 48px;
+      }
+      .dest-card {
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        position: relative;
+        aspect-ratio: 4/3;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .dest-card:hover {
+        transform: scale(1.03);
+      }
+      .dest-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.4s;
+      }
+      .dest-card:hover img {
+        transform: scale(1.08);
+      }
+      .dest-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(8, 11, 20, 0.9) 0%,
+          transparent 60%
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 20px;
+      }
+      .dest-name {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .dest-budget {
+        font-size: 13px;
+        color: var(--teal);
+      }
+      .test-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-top: 48px;
+      }
+      .test-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        transition: 0.3s;
+      }
+      .test-card:hover {
+        border-color: var(--border2);
+        transform: translateY(-4px);
+      }
+      .test-stars {
+        color: var(--yellow);
+        font-size: 16px;
+        margin-bottom: 14px;
+      }
+      .test-text {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 20px;
+        font-style: italic;
+      }
+      .test-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .test-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--border2);
+      }
+      .test-name {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .test-role {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .cta-section {
+        margin: 0 48px 80px;
+        padding: 64px;
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.1),
+          rgba(20, 184, 166, 0.08)
+        );
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: var(--radius-xl);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-section::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 60% 80% at 50% 50%,
+          rgba(99, 102, 241, 0.06),
+          transparent
+        );
+      }
+      .cta-section h2 {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 4vw, 42px);
+        font-weight: 800;
+        margin-bottom: 16px;
+        position: relative;
+      }
+      .cta-section p {
+        color: var(--muted);
+        font-size: 16px;
+        margin-bottom: 32px;
+        position: relative;
+      }
+      .cta-btns {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+        position: relative;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 40px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+      footer p {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .foot-links {
+        display: flex;
+        gap: 24px;
+      }
+      .foot-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 13px;
+        transition: 0.2s;
+      }
+      .foot-links a:hover {
+        color: var(--text);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: var(--radius);
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+        font-family: var(--font);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        border: 1px solid var(--border2);
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--accent);
+      }
+      .btn-teal {
+        background: linear-gradient(135deg, var(--teal), var(--cyan));
+        color: #fff;
+        box-shadow: 0 4px 20px rgba(20, 184, 166, 0.25);
+      }
+      .btn-teal:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(20, 184, 166, 0.35);
+      }
+      .btn-success {
+        background: rgba(16, 217, 160, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(16, 217, 160, 0.25);
+      }
+      .btn-success:hover {
+        background: rgba(16, 217, 160, 0.2);
+      }
+      .btn-danger {
+        background: rgba(248, 113, 113, 0.12);
+        color: var(--red);
+        border: 1px solid rgba(248, 113, 113, 0.25);
+      }
+      .btn-danger:hover {
+        background: rgba(248, 113, 113, 0.2);
+      }
+      .btn-sm {
+        padding: 7px 14px;
+        font-size: 13px;
+      }
+      .btn-full {
+        width: 100%;
+        justify-content: center;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+      #auth-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(8, 11, 20, 0.85);
+        backdrop-filter: blur(12px);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      #auth-overlay.active {
+        display: flex;
+      }
+      .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: var(--radius-xl);
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+        position: relative;
+        box-shadow:
+          0 40px 100px rgba(0, 0, 0, 0.5),
+          0 0 60px rgba(99, 102, 241, 0.08);
+      }
+      .auth-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 6px 10px;
+        font-size: 16px;
+        transition: 0.2s;
+      }
+      .auth-close:hover {
+        color: var(--text);
+        border-color: var(--border2);
+      }
+      .auth-logo {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6366f1, #14b8a6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 6px;
+      }
+      .auth-sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 28px;
+      }
+      .auth-tabs {
+        display: flex;
+        background: var(--surface2);
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 28px;
+        gap: 4px;
+      }
+      .auth-tab {
+        flex: 1;
+        padding: 9px;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: 0.2s;
+        font-family: var(--font);
+      }
+      .auth-tab.active {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 12px rgba(99, 102, 241, 0.3);
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 7px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 11px 15px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+        font-family: var(--font);
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--accent);
+        background: var(--surface3);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+      input::placeholder {
+        color: var(--muted2);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      select option {
+        background: var(--surface2);
+      }
+      #app {
+        display: none;
+        min-height: 100vh;
+      }
+      .app-layout {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+      }
+      #main {
+        flex: 1;
+        width: calc(100% - 240px);
+        max-width: calc(100% - 240px);
+      }
+      #content {
+        flex: 1;
+        padding: 28px 32px;
+        width: 100%;
+        max-width: 100%;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      @media (max-width: 1200px) {
+        .stat-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      @media (max-width: 768px) {
+        .stat-grid { grid-template-columns: repeat(2, 1fr); }
+        #main { width: 100%; max-width: 100%; margin-left: 0; }
+      }
+      #sidebar {
+        width: 240px;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        transition: 0.3s;
+        overflow: hidden;
+      }
+      .sidebar-top {
+        padding: 22px 20px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-logo {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6366f1, #14b8a6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .sidebar-tagline {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 10px;
+      }
+      .nav-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted2);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 12px 10px 6px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: none;
+        border-radius: 10px;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: 0.15s;
+        text-align: left;
+        font-family: var(--font);
+        margin-bottom: 2px;
+      }
+      .nav-item:hover {
+        background: var(--surface2);
+        color: var(--text);
+      }
+      .nav-item.active {
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+        font-weight: 600;
+      }
+      .nav-item.active .nav-icon {
+        color: var(--accent);
+      }
+      .nav-icon {
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .nav-ai {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.15),
+          rgba(20, 184, 166, 0.1)
+        );
+        border: 1px solid rgba(99, 102, 241, 0.2) !important;
+        color: var(--accent2) !important;
+      }
+      .nav-ai:hover {
+        border-color: rgba(99, 102, 241, 0.4) !important;
+      }
+      .sidebar-user {
+        padding: 14px 16px;
+        border-top: 1px solid var(--border);
+        background: var(--surface2);
+      }
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+      }
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .user-name {
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .user-email {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* ── ANIMATED APP BACKGROUND ── */
+      #app {
+        position: relative;
+      }
+      #app::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse 80% 50% at 70% 20%, rgba(99,102,241,0.07) 0%, transparent 60%),
+          radial-gradient(ellipse 60% 40% at 20% 80%, rgba(20,184,166,0.05) 0%, transparent 60%),
+          radial-gradient(ellipse 40% 30% at 90% 70%, rgba(139,92,246,0.06) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+        animation: bgShift 12s ease-in-out infinite alternate;
+      }
+      @keyframes bgShift {
+        0% { opacity: 0.6; transform: scale(1); }
+        100% { opacity: 1; transform: scale(1.05); }
+      }
+      /* floating orbs in app */
+      #app::after {
+        content: '';
+        position: fixed;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(99,102,241,0.04) 0%, transparent 70%);
+        top: -200px;
+        right: -200px;
+        pointer-events: none;
+        z-index: 0;
+        animation: orbFloat 15s ease-in-out infinite;
+      }
+      @keyframes orbFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(40px) rotate(180deg); }
+      }
+
+      /* ── ENHANCED SIDEBAR ── */
+      #sidebar {
+        background: rgba(15,19,32,0.95);
+        backdrop-filter: blur(20px);
+        border-right: 1px solid rgba(99,102,241,0.15);
+        box-shadow: 4px 0 30px rgba(0,0,0,0.3);
+      }
+      .nav-item {
+        position: relative;
+        overflow: hidden;
+      }
+      .nav-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(180deg, var(--accent), var(--teal));
+        border-radius: 0 3px 3px 0;
+        transform: scaleY(0);
+        transition: transform 0.2s;
+      }
+      .nav-item.active::before {
+        transform: scaleY(1);
+      }
+      .nav-item:hover {
+        background: rgba(99,102,241,0.08);
+        transform: translateX(2px);
+      }
+
+      #main {
+        margin-left: 240px;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ── ENHANCED TOPBAR ── */
+      #topbar {
+        background: rgba(15,19,32,0.85);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(99,102,241,0.12);
+        box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+      }
+
+      /* ── ENHANCED CARDS ── */
+      .card {
+        background: rgba(15,19,32,0.8);
+        border: 1px solid rgba(99,102,241,0.12);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(135deg, rgba(99,102,241,0.03) 0%, transparent 50%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      .card:hover {
+        border-color: rgba(99,102,241,0.25);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.3), 0 0 30px rgba(99,102,241,0.08);
+        transform: translateY(-2px);
+      }
+      .card:hover::before {
+        opacity: 1;
+      }
+
+      /* ── ENHANCED STAT CARDS ── */
+      .stat-card {
+        background: rgba(15,19,32,0.9);
+        border: 1px solid rgba(99,102,241,0.12);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+      }
+      .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--teal), var(--accent2));
+        background-size: 200% 100%;
+        animation: shimmer 3s linear infinite;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .stat-card:hover::before {
+        opacity: 1;
+      }
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+      .stat-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at top left, rgba(99,102,241,0.05) 0%, transparent 60%);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .stat-card:hover {
+        border-color: rgba(99,102,241,0.3);
+        transform: translateY(-4px) scale(1.01);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 25px rgba(99,102,241,0.1);
+      }
+      .stat-card:hover::after {
+        opacity: 1;
+      }
+      .stat-val {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        transition: transform 0.3s;
+      }
+      .stat-card:hover .stat-val {
+        transform: scale(1.05);
+      }
+
+      /* ── TABLE ENHANCEMENTS ── */
+      thead tr {
+        background: rgba(99,102,241,0.08);
+        border-bottom: 1px solid rgba(99,102,241,0.15);
+      }
+      tbody tr {
+        transition: all 0.15s;
+      }
+      tbody tr:hover td {
+        background: rgba(99,102,241,0.05);
+      }
+      tbody tr:hover {
+        transform: translateX(2px);
+      }
+
+      /* ── PAGE HEADER ENHANCEMENT ── */
+      .page-title {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+        background: linear-gradient(135deg, var(--text) 0%, rgba(232,234,246,0.7) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* ── BUTTON ENHANCEMENTS ── */
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-primary::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover::after {
+        opacity: 1;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(99,102,241,0.45);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      /* ── CONTENT AREA FULL WIDTH ── */
+      #content {
+        flex: 1;
+        padding: 28px 32px;
+        max-width: 100%;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      /* ── ENTRANCE ANIMATIONS ── */
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fadeInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      .page-header {
+        animation: fadeInUp 0.4s ease forwards;
+      }
+      .stat-card:nth-child(1) { animation: fadeInUp 0.3s ease 0.05s both; }
+      .stat-card:nth-child(2) { animation: fadeInUp 0.3s ease 0.1s both; }
+      .stat-card:nth-child(3) { animation: fadeInUp 0.3s ease 0.15s both; }
+      .stat-card:nth-child(4) { animation: fadeInUp 0.3s ease 0.2s both; }
+      .stat-card:nth-child(5) { animation: fadeInUp 0.3s ease 0.25s both; }
+      .card { animation: fadeInUp 0.4s ease 0.1s both; }
+
+      /* ── NET BALANCE CARD GLOW ── */
+      .net-card-positive {
+        background: rgba(16,217,160,0.05) !important;
+        border-color: rgba(16,217,160,0.2) !important;
+        box-shadow: 0 0 30px rgba(16,217,160,0.08) !important;
+      }
+      .net-card-negative {
+        background: rgba(248,113,113,0.05) !important;
+        border-color: rgba(248,113,113,0.2) !important;
+        box-shadow: 0 0 30px rgba(248,113,113,0.08) !important;
+      }
+
+      /* ── DEBT ROW ── */
+      .debt-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(99,102,241,0.08);
+        transition: all 0.2s;
+      }
+      .debt-row:last-child { border-bottom: none; }
+      .debt-row:hover {
+        padding-left: 6px;
+        background: rgba(99,102,241,0.03);
+        border-radius: 8px;
+      }
+
+      /* ── MODAL ENHANCEMENT ── */
+      .modal {
+        background: rgba(15,19,32,0.98);
+        border: 1px solid rgba(99,102,241,0.2);
+        box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(99,102,241,0.1);
+        animation: fadeInUp 0.3s ease;
+      }
+
+      /* ── BADGE PULSE ── */
+      .badge-red {
+        animation: badgePulse 2s ease-in-out infinite;
+      }
+      @keyframes badgePulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0.3); }
+        50% { box-shadow: 0 0 0 4px rgba(248,113,113,0); }
+      }
+
+      /* ── GRID PARTICLES (pure CSS) ── */
+      .content-particles {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .particle {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background: rgba(99,102,241,0.4);
+        animation: particleFloat linear infinite;
+      }
+      @keyframes particleFloat {
+        0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+      }
+      #topbar {
+        background: rgba(15, 19, 32, 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .topbar-title {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      #content {
+        flex: 1;
+        padding: 28px;
+      }
+      .page-header {
+        margin-bottom: 28px;
+      }
+      .page-title {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+      }
+      .page-sub {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .card-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-title-icon {
+        font-size: 16px;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        transition: 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--teal));
+        opacity: 0;
+        transition: 0.2s;
+      }
+      .stat-card:hover::after {
+        opacity: 1;
+      }
+      .stat-card:hover {
+        border-color: var(--border2);
+      }
+      .stat-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+      }
+      .stat-val {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .stat-val.green {
+        color: var(--green);
+      }
+      .stat-val.red {
+        color: var(--red);
+      }
+      .stat-val.purple {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .stat-val.yellow {
+        color: var(--yellow);
+      }
+      .stat-val.teal {
+        color: var(--teal);
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      thead tr {
+        background: var(--surface2);
+      }
+      th {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+      }
+      td {
+        padding: 12px 14px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.015);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      .badge-purple {
+        background: rgba(99, 102, 241, 0.15);
+        color: var(--accent2);
+      }
+      .badge-green {
+        background: rgba(16, 217, 160, 0.12);
+        color: var(--green);
+      }
+      .badge-red {
+        background: rgba(248, 113, 113, 0.12);
+        color: var(--red);
+      }
+      .badge-yellow {
+        background: rgba(251, 191, 36, 0.12);
+        color: var(--yellow);
+      }
+      .badge-teal {
+        background: rgba(20, 184, 166, 0.12);
+        color: var(--teal);
+      }
+      .badge-ai {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.2),
+          rgba(20, 184, 166, 0.15)
+        );
+        color: var(--accent2);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+      }
+      .debt-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .debt-row:last-child {
+        border-bottom: none;
+      }
+      .debt-who {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .debt-desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .empty {
+        text-align: center;
+        padding: 60px 20px;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+      }
+      .empty-text {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .group-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .group-bar select {
+        flex: 1;
+        min-width: 180px;
+        background: var(--surface2);
+        border-color: var(--border);
+      }
+      .group-bar-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .spinner {
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--border2);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-wrap {
+        padding: 60px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .loading-text {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #toast-container {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .toast {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 18px;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 500;
+        min-width: 240px;
+        max-width: 380px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      .toast.success {
+        background: rgba(16, 217, 160, 0.12);
+        border: 1px solid rgba(16, 217, 160, 0.3);
+        color: var(--green);
+      }
+      .toast.error {
+        background: rgba(248, 113, 113, 0.12);
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        color: var(--red);
+      }
+      #modal-container .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: rgba(8, 11, 20, 0.85);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: var(--radius-xl);
+        padding: 32px;
+        width: 100%;
+        max-width: 460px;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 22px;
+        background: linear-gradient(135deg, var(--text), var(--muted));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .modal-footer {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 24px;
+      }
+      .plan-member {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .plan-reasons {
+        list-style: none;
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .plan-reasons li {
+        font-size: 12px;
+        color: var(--muted);
+        padding-left: 14px;
+        position: relative;
+        line-height: 1.5;
+      }
+      .plan-reasons li::before {
+        content: '•';
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+      }
+      .score-bar {
+        height: 5px;
+        background: var(--surface3);
+        border-radius: 99px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+      .score-bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: 0.5s;
+      }
+      .score-bar-fill.green {
+        background: linear-gradient(90deg, var(--teal), var(--green));
+      }
+      .score-bar-fill.yellow {
+        background: linear-gradient(90deg, var(--orange), var(--yellow));
+      }
+      .score-bar-fill.red {
+        background: var(--red);
+      }
+      .ai-header {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.1),
+          rgba(20, 184, 166, 0.08)
+        );
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: var(--radius-xl);
+        padding: 28px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .ai-header::before {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.15),
+          transparent
+        );
+        border-radius: 50%;
+      }
+      .ai-header-title {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        background: linear-gradient(135deg, var(--accent2), var(--teal));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .ai-header-sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 18px;
+      }
+      .ai-insights-box {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        line-height: 1.8;
+        font-size: 14px;
+        color: var(--text);
+      }
+      .ai-insights-box h2 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 20px 0 10px;
+        color: var(--text);
+      }
+      .ai-insights-box h2:first-child {
+        margin-top: 0;
+      }
+      .ai-insights-box p {
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .ai-insights-box ul {
+        padding-left: 20px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .ai-insights-box li {
+        margin-bottom: 4px;
+      }
+      .ai-thinking {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--muted);
+        padding: 32px 0;
+      }
+      .ai-dots span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: bounce 0.8s infinite;
+        margin: 0 2px;
+      }
+      .ai-dots span:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .ai-dots span:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.5;
+        }
+        50% {
+          transform: translateY(-8px);
+          opacity: 1;
+        }
+      }
+      .db-arch-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 99px;
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent2);
+      }
+      .pref-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .pref-row:last-child {
+        border-bottom: none;
+      }
+      .pref-key {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .pref-val {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .net-banner {
+        border-radius: var(--radius-lg);
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .net-banner.positive {
+        background: rgba(16, 217, 160, 0.07);
+        border: 1px solid rgba(16, 217, 160, 0.2);
+      }
+      .net-banner.negative {
+        background: rgba(248, 113, 113, 0.07);
+        border: 1px solid rgba(248, 113, 113, 0.2);
+      }
+      .net-banner.zero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .net-label {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .net-amount {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      .net-amount.positive {
+        color: var(--green);
+      }
+      .net-amount.negative {
+        color: var(--red);
+      }
+      @media (max-width: 900px) {
+        #sidebar {
+          transform: translateX(-100%);
+        }
+        #sidebar.open {
+          transform: translateX(0);
+        }
+        #main {
+          margin-left: 0;
+        }
+        .land-nav {
+          padding: 16px 20px;
+        }
+        .land-nav-links {
+          display: none;
+        }
+        .section {
+          padding: 60px 20px;
+        }
+        .cta-section {
+          margin: 0 20px 60px;
+          padding: 40px 24px;
+        }
+        footer {
+          padding: 30px 20px;
+        }
+        #content {
+          padding: 16px;
+        }
+        .how-grid::before {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .stat-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .hero {
+          padding: 100px 20px 60px;
+        }
+        .hero-stats {
+          gap: 24px;
+        }
+      }
+      .menu-toggle {
+        display: none;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        cursor: pointer;
+        padding: 8px 11px;
+        font-size: 17px;
+      }
+      @media (max-width: 900px) {
+        .menu-toggle {
+          display: flex;
+        }
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 49;
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .sidebar-overlay.active {
+        display: block;
+      }
+
+      
+      button, a, select, .btn, .nav-item, .qa-btn, .cmd-item { cursor: pointer; }
+      input, textarea { cursor: text !important; }
+      #cursor { position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:screen; }
+      #cursor-ring { position:fixed;width:36px;height:36px;border:1.5px solid rgba(99,102,241,.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s; }
+      #cursor-glow { position:fixed;width:300px;height:300px;background:radial-gradient(circle,rgba(99,102,241,.06) 0%,transparent 70%);border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%); }
+      #bg-canvas { position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6; }
+      #cmd-palette { position:fixed;inset:0;z-index:99990;background:rgba(8,11,20,.85);backdrop-filter:blur(20px);display:none;align-items:flex-start;justify-content:center;padding-top:15vh; }
+      #cmd-palette.open { display:flex; }
+      .cmd-box { width:580px;max-width:90vw;background:rgba(15,19,32,.97);border:1px solid rgba(99,102,241,.3);border-radius:20px;backdrop-filter:blur(40px);box-shadow:0 40px 100px rgba(0,0,0,.6);overflow:hidden;animation:cmdIn .2s cubic-bezier(.34,1.56,.64,1); }
+      @keyframes cmdIn { from{opacity:0;transform:scale(.95) translateY(-10px)}to{opacity:1;transform:scale(1) translateY(0)} }
+      .cmd-input-wrap { display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(99,102,241,.1); }
+      .cmd-icon { font-size:18px;opacity:.5; }
+      #cmd-input { flex:1;background:none;border:none;outline:none;color:var(--text);font-size:16px;font-family:var(--font);cursor:text !important; }
+      #cmd-input::placeholder { color:var(--muted); }
+      .cmd-shortcut { font-size:11px;color:var(--muted);background:var(--surface2);padding:3px 8px;border-radius:6px;border:1px solid var(--border); }
+      .cmd-results { max-height:320px;overflow-y:auto;padding:8px; }
+      .cmd-item { display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer !important;transition:background .15s;color:var(--text);font-size:14px; }
+      .cmd-item:hover,.cmd-item.active { background:rgba(99,102,241,.12); }
+      .cmd-item-icon { font-size:16px;width:24px;text-align:center; }
+      .cmd-item-label { flex:1; }
+      .cmd-footer { padding:10px 20px;border-top:1px solid rgba(99,102,241,.08);display:flex;gap:16px;font-size:11px;color:var(--muted2); }
+      #sidebar { background:rgba(8,11,20,.92) !important;backdrop-filter:blur(30px) !important;border-right:1px solid rgba(99,102,241,.1) !important;box-shadow:4px 0 40px rgba(0,0,0,.4) !important; }
+      .sidebar-logo { background:linear-gradient(135deg,#a5b4fc,#6366f1,#14b8a6) !important;-webkit-background-clip:text !important;-webkit-text-fill-color:transparent !important;animation:logoShimmer 4s ease infinite !important; }
+      @keyframes logoShimmer { 0%,100%{background-position:0% 50%}50%{background-position:100% 50%} }
+      .nav-item { transition:all .2s cubic-bezier(.34,1.56,.64,1) !important;position:relative;overflow:hidden; }
+      .nav-item::before { content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),var(--teal));border-radius:0 3px 3px 0;transform:scaleY(0);transition:transform .2s; }
+      .nav-item.active::before { transform:scaleY(1); }
+      .nav-item:hover { transform:translateX(4px) !important; }
+      #topbar { background:rgba(8,11,20,.8) !important;backdrop-filter:blur(30px) !important;border-bottom:1px solid rgba(99,102,241,.08) !important;box-shadow:0 4px 20px rgba(0,0,0,.3) !important; }
+      .topbar-cmd-btn { display:flex;align-items:center;gap:8px;padding:7px 14px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.15);border-radius:8px;color:var(--muted);font-size:12px;cursor:pointer !important;transition:all .2s;font-family:var(--font); }
+      .topbar-cmd-btn:hover { background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.3);color:var(--text); }
+      #topbar-right { display:flex;align-items:center;gap:12px; }
+      .stat-card { background:rgba(15,19,32,.7) !important;backdrop-filter:blur(20px) !important;border:1px solid rgba(99,102,241,.12) !important;border-radius:20px !important;transition:all .3s cubic-bezier(.34,1.56,.64,1) !important;overflow:hidden;position:relative; }
+      .stat-card:hover { border-color:rgba(99,102,241,.3) !important;box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 40px rgba(99,102,241,.1) !important; }
+      .card { background:rgba(15,19,32,.75) !important;backdrop-filter:blur(20px) !important;border:1px solid rgba(99,102,241,.1) !important;border-radius:20px !important;transition:all .3s ease !important; }
+      .card:hover { border-color:rgba(99,102,241,.22) !important;box-shadow:0 12px 50px rgba(0,0,0,.35) !important;transform:translateY(-2px) !important; }
+      .btn-primary { background:linear-gradient(135deg,#6366f1,#8b5cf6) !important;box-shadow:0 4px 20px rgba(99,102,241,.3) !important;transition:all .2s cubic-bezier(.34,1.56,.64,1) !important;position:relative;overflow:hidden; }
+      .btn-primary:hover { transform:translateY(-2px) scale(1.02) !important;box-shadow:0 8px 30px rgba(99,102,241,.5) !important; }
+      .btn-primary:active { transform:scale(.97) !important; }
+      .modal-overlay { backdrop-filter:blur(20px) !important;background:rgba(8,11,20,.7) !important; }
+      .modal { background:rgba(15,19,32,.95) !important;border:1px solid rgba(99,102,241,.2) !important;backdrop-filter:blur(40px) !important;animation:modalIn .25s cubic-bezier(.34,1.56,.64,1) !important; }
+      @keyframes modalIn { from{opacity:0;transform:scale(.93) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)} }
+      @keyframes pageOut { to{opacity:0;transform:translateY(8px) scale(.99)} }
+      @keyframes pageIn { from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)} }
+      body::after { content:'';position:fixed;inset:0;background:radial-gradient(ellipse 120% 60% at 80% -20%,rgba(99,102,241,.08) 0%,transparent 60%),radial-gradient(ellipse 80% 50% at -10% 80%,rgba(20,184,166,.06) 0%,transparent 60%);pointer-events:none;z-index:0; }
+      ::-webkit-scrollbar { width:4px;height:4px; }
+      ::-webkit-scrollbar-track { background:transparent; }
+      ::-webkit-scrollbar-thumb { background:rgba(99,102,241,.3);border-radius:99px; }
+      @keyframes toastIn { from{opacity:0;transform:translateX(20px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)} }
+      @keyframes toastOut { to{opacity:0;transform:translateX(20px) scale(.95)} }
+
+    
+      /* ── AI Chat Bubble ── */
+      #ai-bubble {
+        position: fixed; bottom: 28px; left: 260px; z-index: 9999;
+        width: 56px; height: 56px; border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #14b8a6);
+        box-shadow: 0 8px 30px rgba(99,102,241,0.45);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        border: none;
+        animation: bubblePop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+      }
+      #ai-bubble:hover {
+        transform: scale(1.12);
+        box-shadow: 0 12px 40px rgba(99,102,241,0.6);
+      }
+      #ai-bubble .bubble-ping {
+        position: absolute; top: -2px; right: -2px;
+        width: 14px; height: 14px; border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 8px var(--green);
+        animation: ping 2s ease infinite;
+      }
+      @keyframes ping {
+        0%,100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.4); opacity: 0.6; }
+      }
+      @keyframes bubblePop {
+        from { transform: scale(0); opacity: 0; }
+        to   { transform: scale(1); opacity: 1; }
+      }
+      #ai-chat-panel {
+        position: fixed; bottom: 96px; right: 28px; z-index: 9998;
+        width: 360px; max-width: calc(100vw - 40px);
+        background: rgba(15,19,32,0.97);
+        border: 1px solid rgba(99,102,241,0.25);
+        border-radius: 20px;
+        backdrop-filter: blur(40px);
+        box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 40px rgba(99,102,241,0.08);
+        display: none; flex-direction: column;
+        overflow: hidden;
+        animation: panelIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        max-height: 520px;
+      }
+      #ai-chat-panel.open { display: flex; }
+      @keyframes panelIn {
+        from { opacity:0; transform: scale(0.92) translateY(16px); }
+        to   { opacity:1; transform: scale(1) translateY(0); }
+      }
+      .acp-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 18px;
+        background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(20,184,166,0.08));
+        border-bottom: 1px solid rgba(99,102,241,0.1);
+        flex-shrink: 0;
+      }
+      .acp-header-left { display: flex; align-items: center; gap: 10px; }
+      .acp-avatar {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #14b8a6);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+      }
+      .acp-title { font-size: 14px; font-weight: 700; }
+      .acp-status { font-size: 11px; color: var(--green); }
+      .acp-close {
+        background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+        border-radius: 8px; color: var(--muted); cursor: pointer;
+        padding: 4px 8px; font-size: 14px; transition: 0.2s;
+      }
+      .acp-close:hover { color: var(--text); background: rgba(255,255,255,0.1); }
+      .acp-messages {
+        flex: 1; overflow-y: auto; padding: 14px;
+        display: flex; flex-direction: column; gap: 10px;
+        min-height: 200px;
+      }
+      .acp-msg {
+        display: flex; gap: 8px; align-items: flex-start;
+        animation: msgIn 0.2s ease;
+      }
+      @keyframes msgIn {
+        from { opacity:0; transform: translateY(6px); }
+        to   { opacity:1; transform: translateY(0); }
+      }
+      .acp-msg.user { flex-direction: row-reverse; }
+      .acp-msg-avatar {
+        width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 700;
+      }
+      .acp-msg.bot .acp-msg-avatar { background: linear-gradient(135deg, #6366f1, #14b8a6); }
+      .acp-msg.user .acp-msg-avatar { background: var(--surface3); color: var(--muted); }
+      .acp-msg-bubble {
+        max-width: 78%; padding: 9px 13px; border-radius: 14px;
+        font-size: 13px; line-height: 1.6;
+      }
+      .acp-msg.bot .acp-msg-bubble { background: var(--surface2); color: var(--text); border-bottom-left-radius: 4px; }
+      .acp-msg.user .acp-msg-bubble {
+        background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(139,92,246,0.2));
+        color: var(--text); border-bottom-right-radius: 4px;
+        border: 1px solid rgba(99,102,241,0.2);
+      }
+      .acp-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+      .acp-typing span {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: var(--accent); display: inline-block;
+        animation: typingBounce 0.8s infinite;
+      }
+      .acp-typing span:nth-child(2) { animation-delay: 0.15s; }
+      .acp-typing span:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes typingBounce {
+        0%,100% { transform: translateY(0); opacity: 0.5; }
+        50%      { transform: translateY(-5px); opacity: 1; }
+      }
+      .acp-suggestions {
+        display: flex; flex-wrap: wrap; gap: 6px;
+        padding: 0 14px 10px; flex-shrink: 0;
+      }
+      .acp-suggestion {
+        padding: 5px 11px; border-radius: 99px; font-size: 11px;
+        background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+        color: var(--accent2); cursor: pointer; transition: 0.2s; white-space: nowrap;
+      }
+      .acp-suggestion:hover { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.4); }
+      .acp-input-row {
+        display: flex; gap: 8px; padding: 12px 14px;
+        border-top: 1px solid rgba(99,102,241,0.08); flex-shrink: 0;
+      }
+      #acp-input {
+        flex: 1; background: var(--surface2); border: 1px solid var(--border);
+        border-radius: 10px; color: var(--text); font-size: 13px;
+        padding: 9px 13px; outline: none; font-family: var(--font);
+        transition: 0.2s; cursor: text !important;
+      }
+      #acp-input:focus { border-color: rgba(99,102,241,0.4); }
+      #acp-input::placeholder { color: var(--muted2); }
+      #acp-send {
+        width: 36px; height: 36px; border-radius: 10px; border: none;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: #fff; font-size: 15px; cursor: pointer;
+        transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+      }
+      #acp-send:hover { transform: scale(1.08); }
+      .exp-category-badge {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700;
+        letter-spacing: 0.3px; flex-shrink: 0;
+      }
+      .cat-food        { background: rgba(251,191,36,0.15);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+      .cat-transport   { background: rgba(99,102,241,0.15);  color: #818cf8; border: 1px solid rgba(99,102,241,0.25); }
+      .cat-hotel       { background: rgba(20,184,166,0.15);  color: #14b8a6; border: 1px solid rgba(20,184,166,0.25); }
+      .cat-shopping    { background: rgba(236,72,153,0.15);  color: #f472b6; border: 1px solid rgba(236,72,153,0.25); }
+      .cat-entertainment { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.25); }
+      .cat-utilities   { background: rgba(6,182,212,0.15);   color: #22d3ee; border: 1px solid rgba(6,182,212,0.25); }
+      .cat-other       { background: rgba(107,116,148,0.15); color: #94a3b8; border: 1px solid rgba(107,116,148,0.25); }
+      #ae-category-pill {
+        display: none; margin-top: 8px;
+        align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
+      }
+      #ae-category-pill.visible { display: flex; }
+
+    
+      
+
+    *::before, *::after { pointer-events: none !important; }
+    </style>
+  </head>
+  <body>
+    <div id="cursor"></div><div id="cursor-ring"></div><div id="cursor-glow"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div id="cmd-palette"><div class="cmd-box">
+      <div class="cmd-input-wrap"><span class="cmd-icon">⌘</span><input id="cmd-input" placeholder="Search pages, actions..." autocomplete="off"/><span class="cmd-shortcut">ESC</span></div>
+      <div class="cmd-results" id="cmd-results"></div>
+      <div class="cmd-footer"><span>↑↓ navigate</span><span>↵ select</span><span>ESC close</span></div>
+    </div></div>
+    <div id="toast-container"></div>
+    <div id="modal-container"></div>
+
+    <div id="landing">
+      <nav class="land-nav">
+        <div class="land-logo">⚡ SplitMate</div>
+        <div class="land-nav-links">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#trips">Trip Planner</a>
+          <a href="#testimonials">Reviews</a>
+        </div>
+        <div class="nav-cta">
+          <button class="btn btn-ghost btn-sm" onclick="openAuth('login')">
+            Sign In
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openAuth('register')">
+            Get Started Free
+          </button>
+        </div>
+      </nav>
+
+      <section class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-orb orb1"></div>
+        <div class="hero-orb orb2"></div>
+        <div class="hero-orb orb3"></div>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span></span> Now with AI-powered trip planning
+          </div>
+          <h1>
+            Split expenses.<br /><span class="grad-text"
+              >Plan trips smarter.</span
+            >
+          </h1>
+          <p>
+            SplitMate makes group finances effortless — track who paid what,
+            settle debts instantly, and let AI plan your next adventure with
+            real budget intelligence.
+          </p>
+          <div class="hero-btns">
+            <button class="btn btn-primary" onclick="openAuth('register')">
+              🚀 Start for Free
+            </button>
+            <button class="btn btn-ghost" onclick="openAuth('login')">
+              Sign In →
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-num" data-count="2400">0</div>
+              <div class="hero-stat-label">Active Users</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num" data-count="12000">0</div>
+              <div class="hero-stat-label">Expenses Split</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num" data-count="850">0</div>
+              <div class="hero-stat-label">Trips Planned</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num" data-count="98">0</div>
+              <div class="hero-stat-label">% Satisfaction</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="features"
+        style="
+          background: var(--surface);
+          border-top: 1px solid var(--border);
+          border-bottom: 1px solid var(--border);
+        "
+      >
+        <div class="section">
+          <div class="section-label">Features</div>
+          <div
+            style="
+              display: flex;
+              align-items: flex-end;
+              justify-content: space-between;
+              flex-wrap: wrap;
+              gap: 20px;
+            "
+          >
+            <div>
+              <div class="section-title">Everything your group needs</div>
+              <div class="section-sub">
+                From splitting a dinner bill to planning a week-long trip —
+                SplitMate handles it all.
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="openAuth('register')">
+              Try it free →
+            </button>
+          </div>
+          <div class="feat-grid">
+            <div class="feat-card">
+              <div class="feat-icon purple">💸</div>
+              <h3>Smart Expense Splitting</h3>
+              <p>
+                Add expenses, split them equally or by custom amounts.
+                Multi-payer support so no scenario is too complex.
+              </p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-icon teal">🤖</div>
+              <h3>AI-Powered Insights</h3>
+              <p>
+                Claude AI analyzes your group's financial health, flags debt
+                patterns, and gives you plain-English recommendations.
+              </p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-icon violet">⚖️</div>
+              <h3>Real-time Balances</h3>
+              <p>
+                See exactly who owes whom at a glance. Net balance calculations,
+                group summaries, and one-tap debt settlement.
+              </p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-icon cyan">✈️</div>
+              <h3>Trip Planner Engine</h3>
+              <p>
+                Score every member on 6 dimensions — budget, availability, debt,
+                reliability — and get a GO / CAUTION verdict.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how">
+        <div class="section" style="text-align: center">
+          <div class="section-label" style="text-align: center">
+            How it works
+          </div>
+          <div class="section-title">Up and running in 3 steps</div>
+          <div class="how-grid">
+            <div class="how-step">
+              <div class="how-num">1</div>
+              <h3>Create a Group</h3>
+              <p>
+                Start a group for your trip, apartment, or any shared expense.
+                Invite friends by email.
+              </p>
+            </div>
+            <div class="how-step">
+              <div class="how-num">2</div>
+              <h3>Add Expenses</h3>
+              <p>
+                Log every expense with who paid. SplitMate calculates everyone's
+                share automatically.
+              </p>
+            </div>
+            <div class="how-step">
+              <div class="how-num">3</div>
+              <h3>Settle &amp; Plan</h3>
+              <p>
+                Settle debts with one tap. Use the AI planner to decide who's
+                going on the next trip.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="trips"
+        style="
+          background: var(--surface);
+          border-top: 1px solid var(--border);
+          border-bottom: 1px solid var(--border);
+        "
+      >
+        <div class="section">
+          <div class="section-label">AI Trip Planner</div>
+          <div class="section-title">Your next adventure, planned smarter</div>
+          <div class="section-sub">
+            Set budgets, confirm availability, and let SplitMate's scoring
+            engine tell you exactly who can go — and who needs to settle debts
+            first.
+          </div>
+          <div class="dest-grid">
+            <div class="dest-card">
+              <img
+                src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80"
+                alt="Mountains"
+                loading="lazy"
+              />
+              <div class="dest-overlay">
+                <div class="dest-name">🏔️ Murree Hills</div>
+                <div class="dest-budget">AI recommended: PKR 18,000/person</div>
+              </div>
+            </div>
+            <div class="dest-card">
+              <img
+                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80"
+                alt="Beach"
+                loading="lazy"
+              />
+              <div class="dest-overlay">
+                <div class="dest-name">🏖️ Gwadar Coast</div>
+                <div class="dest-budget">AI recommended: PKR 25,000/person</div>
+              </div>
+            </div>
+            <div class="dest-card">
+              <img
+                src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80"
+                alt="City"
+                loading="lazy"
+              />
+              <div class="dest-overlay">
+                <div class="dest-name">🌆 Lahore City</div>
+                <div class="dest-budget">AI recommended: PKR 8,000/person</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="testimonials">
+        <div class="section">
+          <div class="section-label">Testimonials</div>
+          <div class="section-title">Trusted by friend groups everywhere</div>
+          <div class="test-grid">
+            <div class="test-card">
+              <div class="test-stars">★★★★★</div>
+              <div class="test-text">
+                "The AI insights blew me away. It told me Sara pays 70% of all
+                our expenses and flagged it before we even noticed. Genuine
+                value."
+              </div>
+              <div class="test-author">
+                <img
+                  class="test-avatar"
+                  src="https://i.pravatar.cc/80?img=3"
+                  alt="Ali"
+                />
+                <div>
+                  <div class="test-name">Ali Hassan</div>
+                  <div class="test-role">University student, Lahore</div>
+                </div>
+              </div>
+            </div>
+            <div class="test-card">
+              <div class="test-stars">★★★★★</div>
+              <div class="test-text">
+                "We used to fight about who paid what. Now we just open
+                SplitMate. The debt ledger makes everything transparent and
+                drama-free."
+              </div>
+              <div class="test-author">
+                <img
+                  class="test-avatar"
+                  src="https://i.pravatar.cc/80?img=5"
+                  alt="Sara"
+                />
+                <div>
+                  <div class="test-name">Sara Khan</div>
+                  <div class="test-role">Software engineer, Karachi</div>
+                </div>
+              </div>
+            </div>
+            <div class="test-card">
+              <div class="test-stars">★★★★★</div>
+              <div class="test-text">
+                "Trip planner is genius. It scored each person out of 100 and
+                said 'settle first' for two people. We followed it and the trip
+                was perfect."
+              </div>
+              <div class="test-author">
+                <img
+                  class="test-avatar"
+                  src="https://i.pravatar.cc/80?img=12"
+                  alt="Usman"
+                />
+                <div>
+                  <div class="test-name">Usman Raza</div>
+                  <div class="test-role">Travel blogger, Islamabad</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-section">
+        <h2>Ready to split smarter?</h2>
+        <p>
+          Free forever. No credit card needed. Start splitting in under 60
+          seconds.
+        </p>
+        <div class="cta-btns">
+          <button class="btn btn-primary" onclick="openAuth('register')">
+            🚀 Get Started Free
+          </button>
+          <button class="btn btn-ghost" onclick="openAuth('login')">
+            Already have an account →
+          </button>
+        </div>
+      </div>
+
+      <footer>
+        <div>
+          <div class="land-logo" style="margin-bottom: 6px">⚡ SplitMate</div>
+          <p>Split expenses. Plan trips. Stay friends.</p>
+        </div>
+        <div class="foot-links">
+          <a href="#features">Features</a><a href="#how">How it works</a
+          ><a href="#trips">AI Planner</a>
+        </div>
+        <p>© 2026 SplitMate. Built with 💜</p>
+      </footer>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-overlay">
+      <div class="auth-card">
+        <button class="auth-close" onclick="closeAuth()">✕</button>
+        <div class="auth-logo">⚡ SplitMate</div>
+        <div class="auth-sub">
+          Split expenses with friends, groups &amp; trips
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuthTab('login')">
+            Sign In
+          </button>
+          <button class="auth-tab" onclick="switchAuthTab('register')">
+            Create Account
+          </button>
+        </div>
+        <div id="login-form">
+          <div class="form-group">
+            <label>Email</label
+            ><input
+              type="email"
+              id="l-email"
+              placeholder="you@example.com"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label
+            ><input
+              type="password"
+              id="l-password"
+              placeholder="••••••••"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doLogin()"
+            id="btn-login"
+          >
+            Sign In
+          </button>
+        </div>
+        <div id="register-form" style="display: none">
+          <div class="form-group">
+            <label>Full Name</label
+            ><input type="text" id="r-name" placeholder="Ali Hassan" />
+          </div>
+          <div class="form-group">
+            <label>Email</label
+            ><input type="email" id="r-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label
+            ><input
+              type="password"
+              id="r-password"
+              placeholder="min 6 characters"
+            />
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label
+            ><input
+              type="password"
+              id="r-confirm"
+              placeholder="repeat password"
+              onkeydown="if (event.key === 'Enter') doRegister();"
+            />
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doRegister()"
+            id="btn-register"
+          >
+            Create Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app">
+      <div
+        class="sidebar-overlay"
+        id="sidebar-overlay"
+        onclick="closeSidebar()"
+      ></div>
+      <div class="app-layout">
+        <div id="sidebar">
+          <div class="sidebar-top">
+            <div class="sidebar-logo">⚡ SplitMate</div>
+            <div class="sidebar-tagline">Split smarter, travel together</div>
+          </div>
+          <div class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <button
+              class="nav-item active"
+              data-page="dashboard"
+              onclick="navigate('dashboard')"
+            >
+              <span class="nav-icon">📊</span>Dashboard
+            </button>
+            <button
+              class="nav-item"
+              data-page="groups"
+              onclick="navigate('groups')"
+            >
+              <span class="nav-icon">👥</span>Groups
+            </button>
+            <button
+              class="nav-item"
+              data-page="expenses"
+              onclick="navigate('expenses')"
+            >
+              <span class="nav-icon">💸</span>Expenses
+            </button>
+            <button
+              class="nav-item"
+              data-page="balances"
+              onclick="navigate('balances')"
+            >
+              <span class="nav-icon">⚖️</span>Balances
+            </button>
+            <button
+              class="nav-item"
+              data-page="ledger"
+              onclick="navigate('ledger')"
+            >
+              <span class="nav-icon">📒</span>Debt Ledger
+            </button>
+            <div class="nav-label">Planning</div>
+            <button
+              class="nav-item"
+              data-page="trips"
+              onclick="navigate('trips')"
+            >
+              <span class="nav-icon">✈️</span>Trip Planner
+            </button>
+            <button
+              class="nav-item nav-ai"
+              data-page="ai"
+              onclick="navigate('ai')"
+            >
+              <span class="nav-icon">🤖</span>AI Insights
+            </button>
+            <div class="nav-label">System</div>
+            <button
+              class="nav-item"
+              data-page="preferences"
+              onclick="navigate('preferences')"
+            >
+              <span class="nav-icon">⚙️</span>Preferences
+            </button>
+          </div>
+          <div class="sidebar-user">
+            <div class="user-info">
+              <div class="user-avatar" id="user-avatar">?</div>
+              <div>
+                <div class="user-name" id="sidebar-name">–</div>
+                <div class="user-email" id="sidebar-email">–</div>
+              </div>
+            </div>
+            <button class="btn btn-danger btn-sm btn-full" onclick="doLogout()">
+              Sign Out
+            </button>
+          </div>
+        </div>
+        <div id="main">
+          <div id="topbar">
+            <div class="topbar-left">
+              <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+              <span class="topbar-title" id="page-heading">Dashboard</span>
+            </div>
+            <div id="topbar-right"><button class="topbar-cmd-btn" onclick="openCmdPalette()"><span>⌘</span><span>Search</span><span class="cmd-shortcut">K</span></button><span id="topbar-user" style="font-size:13px;color:var(--muted)"></span></div>
+          </div>
+          <div id="content">
+            <div id="page-dashboard"></div>
+            <div id="page-groups" style="display: none"></div>
+            <div id="page-expenses" style="display: none"></div>
+            <div id="page-balances" style="display: none"></div>
+            <div id="page-ledger" style="display: none"></div>
+            <div id="page-trips" style="display: none"></div>
+            <div id="page-ai" style="display: none"></div>
+            <div id="page-preferences" style="display: none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ── STATE ──
+      let STATE = {
+        user: null,
+        groups: [],
+        currentGroup: null,
+        currentPage: 'dashboard',
+      };
+
+      // ── API ──
+      async function api(method, path, body) {
+        const opts = {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+        };
+        if (body !== undefined) opts.body = JSON.stringify(body);
+        let res;
+        try {
+          res = await fetch('/api' + path, opts);
+        } catch (e) {
+          throw new Error('Network error — is Flask running?');
+        }
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json'))
+          throw new Error(`Server error (${res.status})`);
+        let json;
+        try {
+          json = await res.json();
+        } catch (e) {
+          throw new Error('Failed to parse response');
+        }
+        if (!json.ok) throw new Error(json.error || 'Request failed');
+        return json.data !== undefined ? json.data : json;
+      }
+
+      // ── TOAST ──
+      function toast(msg, type = 'success') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${msg}</span>`;
+        document.getElementById('toast-container').appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      // ── MODAL ──
+      function showModal(html) {
+        document.getElementById('modal-container').innerHTML =
+          `<div class="modal-overlay" onclick="closeModalOutside(event)">${html}</div>`;
+      }
+      function closeModal() {
+        document.getElementById('modal-container').innerHTML = '';
+      }
+      function closeModalOutside(e) {
+        if (e.target.classList.contains('modal-overlay')) closeModal();
+      }
+
+      // ── SIDEBAR ──
+      function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('active');
+      }
+      function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('active');
+      }
+
+      // ── AUTH ──
+      function openAuth(tab = 'login') {
+        document.getElementById('auth-overlay').classList.add('active');
+        switchAuthTab(tab);
+      }
+      function closeAuth() {
+        document.getElementById('auth-overlay').classList.remove('active');
+      }
+      document
+        .getElementById('auth-overlay')
+        .addEventListener('click', function (e) {
+          if (e.target === this) closeAuth();
+        });
+
+      function switchAuthTab(tab) {
+        document
+          .querySelectorAll('.auth-tab')
+          .forEach((t, i) =>
+            t.classList.toggle(
+              'active',
+              (i === 0 && tab === 'login') || (i === 1 && tab === 'register'),
+            ),
+          );
+        document.getElementById('login-form').style.display =
+          tab === 'login' ? '' : 'none';
+        document.getElementById('register-form').style.display =
+          tab === 'register' ? '' : 'none';
+      }
+
+      async function doLogin() {
+        const email = document.getElementById('l-email').value.trim();
+        const pwd = document.getElementById('l-password').value;
+        const btn = document.getElementById('btn-login');
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        try {
+          const d = await api('POST', '/login', { email, password: pwd });
+          STATE.user = d;
+          closeAuth();
+          await bootApp();
+        } catch (e) {
+          toast(e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      }
+
+      async function doRegister() {
+        const name = document.getElementById('r-name').value.trim();
+        const email = document.getElementById('r-email').value.trim();
+        const pwd = document.getElementById('r-password').value;
+        const conf = document.getElementById('r-confirm').value;
+        if (pwd !== conf) {
+          toast('Passwords do not match', 'error');
+          return;
+        }
+        const btn = document.getElementById('btn-register');
+        btn.disabled = true;
+        btn.textContent = 'Creating…';
+        try {
+          const d = await api('POST', '/register', {
+            name,
+            email,
+            password: pwd,
+          });
+          toast(d.message || 'Account created!');
+          switchAuthTab('login');
+          document.getElementById('l-email').value = email;
+        } catch (e) {
+          toast(e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      }
+
+      async function doLogout() {
+        await api('POST', '/logout').catch(() => {});
+        STATE = {
+          user: null,
+          groups: [],
+          currentGroup: null,
+          currentPage: 'dashboard',
+        };
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('landing').style.display = 'flex';
+      }
+
+      // ── BOOT ──
+      async function bootApp() {
+        document.getElementById('landing').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        const initials = STATE.user.name
+          .split(' ')
+          .map((n) => n[0])
+          .join('')
+          .toUpperCase()
+          .slice(0, 2);
+        document.getElementById('user-avatar').textContent = initials;
+        document.getElementById('sidebar-name').textContent = STATE.user.name;
+        document.getElementById('sidebar-email').textContent = STATE.user.email;
+        document.getElementById('topbar-user').textContent = STATE.user.name;
+        await loadGroups();
+        navigate('dashboard');
+        if (window._heartbeat) clearInterval(window._heartbeat);
+        window._heartbeat = setInterval(
+          () => api('GET', '/me').catch(() => {}),
+          120000,
+        );
+      }
+
+      async function loadGroups() {
+        try {
+          STATE.groups = await api('GET', '/groups');
+          if (STATE.groups.length && !STATE.currentGroup)
+            STATE.currentGroup = STATE.groups[0];
+        } catch (e) {
+          STATE.groups = [];
+        }
+      }
+
+      // ── NAVIGATION ──
+      const PAGE_TITLES = {
+        dashboard: 'Dashboard',
+        groups: 'Groups',
+        expenses: 'Expenses',
+        balances: 'Balances',
+        ledger: 'Debt Ledger',
+        trips: 'Trip Planner',
+        ai: 'AI Insights',
+        preferences: 'Preferences',
+      };
+      const PAGE_RENDERERS = {
+        dashboard: renderDashboard,
+        groups: renderGroups,
+        expenses: renderExpenses,
+        balances: renderBalances,
+        ledger: renderLedger,
+        trips: renderTrips,
+        ai: renderAI,
+        preferences: renderPreferences,
+      };
+
+      function navigate(page) {
+        STATE.currentPage = page;
+        document
+          .querySelectorAll('.nav-item')
+          .forEach((el) =>
+            el.classList.toggle('active', el.dataset.page === page),
+          );
+        document
+          .querySelectorAll('[id^="page-"]')
+          .forEach((el) => (el.style.display = 'none'));
+        document.getElementById('page-' + page).style.display = '';
+        document.getElementById('page-heading').textContent =
+          PAGE_TITLES[page] || page;
+        PAGE_RENDERERS[page]?.();
+        closeSidebar();
+      }
+
+      // ── HELPERS ──
+      const pkr = (n) =>
+        `PKR ${parseFloat(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const fmtDate = (s) =>
+        s ? String(s).slice(0, 16).replace('T', ' ') : '–';
+      function loading(id) {
+        document.getElementById(id).innerHTML =
+          '<div class="loading-wrap"><div class="spinner"></div><div class="loading-text">Loading…</div></div>';
+      }
+
+      function buildGroupBar(containerId, extraButtons, onSelect) {
+        const c = document.getElementById(containerId);
+        if (!STATE.groups.length) {
+          c.innerHTML =
+            '<div class="card"><p style="color:var(--muted)">You have no groups yet. Create one in <b>Groups</b>.</p></div>';
+          return null;
+        }
+        const opts = STATE.groups
+          .map(
+            (g) =>
+              `<option value="${g.group_id}" ${STATE.currentGroup?.group_id === g.group_id ? 'selected' : ''}>${g.group_name || g.name}</option>`,
+          )
+          .join('');
+        c.innerHTML = `<div class="group-bar"><span class="group-bar-label">Group:</span><select id="${containerId}-sel">${opts}</select>${extraButtons || ''}</div>`;
+        const sel = document.getElementById(`${containerId}-sel`);
+        sel.addEventListener('change', () => {
+          STATE.currentGroup = STATE.groups.find(
+            (x) => x.group_id == sel.value,
+          );
+          onSelect(STATE.currentGroup);
+        });
+        onSelect(STATE.currentGroup);
+        return sel;
+      }
+
+      // ── DASHBOARD ──
+      async function renderDashboard() {
+        const pg = document.getElementById('page-dashboard');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">📊 Dashboard</div><div class="page-sub">Your group financial overview at a glance</div></div><div id="dash-group-bar"></div><div id="dash-body"></div>`;
+        buildGroupBar('dash-group-bar', '', (g) => loadDashboard(g));
+      }
+
+      async function loadDashboard(group) {
+        if (!group) return;
+        loading('dash-body');
+        try {
+          const gid = group.group_id;
+          const d = await api('GET', `/groups/${gid}/dashboard`);
+          const netVal = parseFloat(d.net || 0);
+          const netClass = netVal > 0 ? 'positive' : netVal < 0 ? 'negative' : 'zero';
+          const netLabel = netVal > 0 ? '✅ You are owed' : netVal < 0 ? '⚠️ You owe' : '✅ All settled up';
+          const debtsHtml = (d.debts || []).length ? `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">⚠️</span>You Owe</div></div>${(d.debts || []).map((x) => `<div class="debt-row"><div><div class="debt-who">${x.creditor_name}</div><div class="debt-desc">${x.description}</div></div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--red)">${pkr(x.amount)}</div></div>`).join('')}</div>` : '';
+          const creditsHtml = (d.credits || []).length ? `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">✅</span>Owed to You</div></div>${(d.credits || []).map((x) => `<div class="debt-row"><div><div class="debt-who">${x.debtor_name}</div><div class="debt-desc">${x.description}</div></div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--green)">${pkr(x.amount)}</div></div>`).join('')}</div>` : '';
+          const memberBalHtml = (d.member_balances || []).length ? `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">👥</span>Group Balances</div></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Paid</th><th>Share</th><th>Net</th></tr></thead><tbody>${(d.member_balances || []).map((m) => `<tr><td><strong>${m.name}${m.user_id === STATE.user.user_id ? ' <span class="badge badge-purple">you</span>' : ''}</strong></td><td>${pkr(m.paid)}</td><td>${pkr(m.owed)}</td><td style="font-weight:700;color:var(--${parseFloat(m.net) > 0 ? 'green' : parseFloat(m.net) < 0 ? 'red' : 'muted'})">${pkr(m.net)}</td></tr>`).join('')}</tbody></table></div></div>` : '';
+          const expenses = d.recent_expenses || [];
+          document.getElementById('dash-body').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Group Expenses</div><div class="stat-val purple">${pkr(d.total_expenses)}</div></div>
+        <div class="stat-card"><div class="stat-label">Your Share</div><div class="stat-val">${pkr(d.your_share)}</div></div>
+        <div class="stat-card"><div class="stat-label">You Paid</div><div class="stat-val teal">${pkr(d.paid)}</div></div>
+        <div class="stat-card"><div class="stat-label">You Owe</div><div class="stat-val red">${pkr(d.you_owe)}</div></div>
+        <div class="stat-card"><div class="stat-label">Owed to You</div><div class="stat-val green">${pkr(d.owed_to_you)}</div></div>
+      </div>
+      <div class="net-banner ${netClass}">
+        <div><div class="net-label">Net Balance</div><div class="net-amount ${netClass}">${netLabel}</div></div>
+        <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--${netVal > 0 ? 'green' : netVal < 0 ? 'red' : 'muted'})">${pkr(Math.abs(netVal))}</div>
+      </div>
+      ${debtsHtml}${creditsHtml}${memberBalHtml}
+      <div class="card">
+        <div class="card-header"><div class="card-title"><span class="card-title-icon">📋</span>Recent Expenses</div><button class="btn btn-primary btn-sm" onclick="navigate('expenses')">View All →</button></div>
+        ${expenses.length ? `<div class="table-wrap"><table><thead><tr><th>Description</th><th>Amount</th><th>Paid By</th><th>Date</th></tr></thead><tbody>${expenses.map((e) => `<tr><td><strong>${e.description}</strong></td><td>${pkr(e.amount)}</td><td>${e.paid_by_name}</td><td style="color:var(--muted)">${fmtDate(e.created_at)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">No expenses yet. Add your first one!</div></div>'}
+      </div>`;
+        } catch (e) {
+          document.getElementById('dash-body').innerHTML = `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ── GROUPS ──
+      async function renderGroups() {
+        const pg = document.getElementById('page-groups');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">👥 Groups</div><div class="page-sub">Create, join, and manage your expense groups</div></div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="showCreateGroupModal()">➕ Create Group</button>
+      <button class="btn btn-ghost" onclick="showJoinGroupModal()">🔗 Join by ID</button>
+      <button class="btn btn-ghost" onclick="showAddMemberModal()">➕ Add Member</button>
+    </div>
+    <div id="groups-list"></div>`;
+        await loadGroupsList();
+      }
+
+      async function loadGroupsList() {
+        loading('groups-list');
+        try {
+          await loadGroups();
+          const el = document.getElementById('groups-list');
+          if (!STATE.groups.length) {
+            el.innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">No groups yet. Create or join one above.</div></div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Group</th><th>Created By</th><th>Date</th><th></th></tr></thead><tbody>${STATE.groups.map((g) => `<tr><td><span class="badge badge-purple">#${g.group_id}</span></td><td><strong>${g.group_name || g.name}</strong></td><td>${g.creator_name || '–'}</td><td style="color:var(--muted)">${fmtDate(g.created_at)}</td><td><button class="btn btn-ghost btn-sm" onclick="showGroupMembers(${g.group_id},'${(g.group_name || g.name).replace(/'/g, "\\'")}')">👥 Members</button></td></tr>`).join('')}</tbody></table></div></div>`;
+        } catch (e) {
+          document.getElementById('groups-list').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      function showCreateGroupModal() {
+        showModal(`<div class="modal"><div class="modal-title">➕ Create New Group</div>
+    <div class="form-group"><label>Group Name</label><input id="cg-name" type="text" placeholder="e.g. Murree Trip 2026"/></div>
+    <div class="form-group"><label>Description (optional)</label><textarea id="cg-desc" placeholder="What is this group for?"></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doCreateGroup()">Create</button></div>
+  </div>`);
+      }
+
+      async function doCreateGroup() {
+        const name = document.getElementById('cg-name').value.trim();
+        const description = document.getElementById('cg-desc').value.trim();
+        if (!name) {
+          toast('Group name is required', 'error');
+          return;
+        }
+        try {
+          await api('POST', '/groups', { name, description });
+          toast(`Group "${name}" created!`);
+          closeModal();
+          await loadGroupsList();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      function showJoinGroupModal() {
+        showModal(`<div class="modal"><div class="modal-title">🔗 Join a Group</div>
+    <div class="form-group"><label>Group ID</label><input id="jg-id" type="number" min="1" placeholder="Enter group ID"/></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doJoinGroup()">Join</button></div>
+  </div>`);
+      }
+
+      async function doJoinGroup() {
+        const gid = parseInt(document.getElementById('jg-id').value);
+        if (!gid || gid < 1) {
+          toast('Enter a valid group ID', 'error');
+          return;
+        }
+        try {
+          const d = await api('POST', '/groups/join', { group_id: gid });
+          toast(d.message || 'Joined!');
+          closeModal();
+          await loadGroupsList();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      function showAddMemberModal() {
+        if (!STATE.groups.length) {
+          toast('Create or join a group first', 'error');
+          return;
+        }
+        const opts = STATE.groups
+          .map(
+            (g) =>
+              `<option value="${g.group_id}">${g.group_name || g.name}</option>`,
+          )
+          .join('');
+        showModal(`<div class="modal"><div class="modal-title">➕ Add Member</div>
+    <div class="form-group"><label>Group</label><select id="am-gid">${opts}</select></div>
+    <div class="form-group"><label>Member Email</label><input id="am-email" type="email" placeholder="user@example.com"/></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doAddMember()">Add</button></div>
+  </div>`);
+      }
+
+      async function doAddMember() {
+        const gid = parseInt(document.getElementById('am-gid').value);
+        const email = document.getElementById('am-email').value.trim();
+        if (!email) {
+          toast('Email is required', 'error');
+          return;
+        }
+        try {
+          const d = await api('POST', `/groups/${gid}/members`, { email });
+          toast(d.message || 'Member added!');
+          closeModal();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showGroupMembers(gid, name) {
+        showModal(`<div class="modal"><div class="modal-title">👥 Members — ${name}</div>
+    <div id="members-body"><div class="loading-wrap"><div class="spinner"></div></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+  </div>`);
+        try {
+          const members = await api('GET', `/groups/${gid}/members`);
+          document.getElementById('members-body').innerHTML =
+            `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody>${members.map((m) => `<tr><td><strong>${m.name}</strong></td><td style="color:var(--muted)">${m.email}</td><td style="color:var(--muted)">${fmtDate(m.joined_at)}</td></tr>`).join('')}</tbody></table></div>`;
+        } catch (e) {
+          document.getElementById('members-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      // ── EXPENSES ──
+      async function renderExpenses() {
+        const pg = document.getElementById('page-expenses');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">💸 Expenses</div><div class="page-sub">Track and split every expense across your groups</div></div>
+    <div id="exp-group-bar"></div><div id="exp-body"></div>`;
+        buildGroupBar(
+          'exp-group-bar',
+          `<button class="btn btn-primary" onclick="showAddExpenseModal()">➕ Add Expense</button>`,
+          (g) => loadExpenses(g),
+        );
+      }
+
+      async function loadExpenses(group) {
+        if (!group) return;
+        loading('exp-body');
+        try {
+          const expenses = await api(
+            'GET',
+            `/groups/${group.group_id}/expenses`,
+          );
+          const el = document.getElementById('exp-body');
+          if (!expenses.length) {
+            el.innerHTML = `<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">No expenses yet. Add your first one!</div></div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">📋</span>Expense History</div><span class="badge badge-purple">${expenses.length} total</span></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Description</th><th>Amount</th><th>Paid By</th><th>Date</th><th></th></tr></thead>
+      <tbody>${expenses.map((e) => `<tr><td><span class="badge badge-purple">${e.expense_id}</span></td><td><strong>${e.description}</strong></td><td style="font-weight:700;color:var(--accent2)">${pkr(e.amount)}</td><td>${e.paid_by_name}</td><td style="color:var(--muted)">${fmtDate(e.created_at)}</td><td><button class="btn btn-ghost btn-sm" onclick="showSplits(${e.expense_id},'${e.description.replace(/'/g, "\\'")}')">🔍 Splits</button></td></tr>`).join('')}</tbody></table></div></div>`;
+        } catch (e) {
+          document.getElementById('exp-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      async function showAddExpenseModal() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        let members = [];
+        try {
+          members = await api('GET', `/groups/${gid}/members`);
+        } catch (e) {
+          toast(e.message, 'error');
+          return;
+        }
+        const payerRows = members
+          .map(
+            (m) => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <input type="checkbox" class="payer-chk" data-uid="${m.user_id}" ${m.user_id === STATE.user.user_id ? 'checked' : ''} onchange="updatePayerTotal()" style="width:auto;accent-color:var(--accent)"/>
+      <span style="flex:1;font-size:14px">${m.name}${m.user_id === STATE.user.user_id ? ' <span class="badge badge-purple">you</span>' : ''}</span>
+      <input type="number" class="payer-amt" data-uid="${m.user_id}" min="0" step="0.01" placeholder="0" style="width:110px" ${m.user_id === STATE.user.user_id ? '' : 'disabled'} oninput="updatePayerTotal()"/>
+    </div>`,
+          )
+          .join('');
+        showModal(`<div class="modal" style="max-width:500px"><div class="modal-title">➕ Add Expense</div>
+    <div class="form-group"><label>Description</label><input id="ae-desc" type="text" placeholder="e.g. Dinner at Café"/></div>
+    <div class="form-group"><label>Total Amount (PKR)</label><input id="ae-amount" type="number" min="0.01" step="0.01" placeholder="0.00" oninput="updatePayerTotal()"/></div>
+    <div class="form-group"><label>Who Paid?</label><div id="payer-list" style="margin-top:8px">${payerRows}</div>
+      <p id="payer-hint" style="font-size:12px;color:var(--muted);margin-top:8px">Payer total must match bill amount</p></div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Split equally among all ${members.length} members.</p>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doAddExpense(${gid})">Add Expense</button></div>
+  </div>`);
+        updatePayerTotal();
+      }
+
+      function updatePayerTotal() {
+        const total =
+          parseFloat(document.getElementById('ae-amount')?.value) || 0;
+        document.querySelectorAll('.payer-chk').forEach((chk) => {
+          const amt = document.querySelector(
+            `.payer-amt[data-uid="${chk.dataset.uid}"]`,
+          );
+          if (amt) {
+            amt.disabled = !chk.checked;
+            if (!chk.checked) amt.value = '';
+            else if (
+              !amt.value &&
+              chk.checked &&
+              document.querySelectorAll('.payer-chk:checked').length === 1
+            )
+              amt.value = total > 0 ? total.toFixed(2) : '';
+          }
+        });
+        let paid = 0;
+        document.querySelectorAll('.payer-chk:checked').forEach((chk) => {
+          const v =
+            parseFloat(
+              document.querySelector(
+                `.payer-amt[data-uid="${chk.dataset.uid}"]`,
+              )?.value,
+            ) || 0;
+          paid += v;
+        });
+        const hint = document.getElementById('payer-hint');
+        if (hint) {
+          const ok = Math.abs(paid - total) < 0.02 && total > 0 && paid > 0;
+          hint.textContent = `Payer total: ${pkr(paid)} / Bill: ${pkr(total)}${ok ? ' ✓' : total > 0 ? ' — amounts must match' : ''}`;
+          hint.style.color = ok ? 'var(--green)' : 'var(--muted)';
+        }
+      }
+
+      async function doAddExpense(gid) {
+        const description = document.getElementById('ae-desc').value.trim();
+        const amount = parseFloat(document.getElementById('ae-amount').value);
+        if (!description) {
+          toast('Description is required', 'error');
+          return;
+        }
+        if (!amount || amount <= 0) {
+          toast('Enter a valid amount', 'error');
+          return;
+        }
+        const payers = [];
+        document.querySelectorAll('.payer-chk:checked').forEach((chk) => {
+          const v =
+            parseFloat(
+              document.querySelector(
+                `.payer-amt[data-uid="${chk.dataset.uid}"]`,
+              )?.value,
+            ) || 0;
+          if (v > 0)
+            payers.push({ user_id: parseInt(chk.dataset.uid), amount: v });
+        });
+        if (!payers.length) {
+          toast('Select at least one payer', 'error');
+          return;
+        }
+        const paid = payers.reduce((s, p) => s + p.amount, 0);
+        if (Math.abs(paid - amount) > 0.02) {
+          toast(
+            `Payer total (${pkr(paid)}) must equal bill (${pkr(amount)})`,
+            'error',
+          );
+          return;
+        }
+        try {
+          const d = await api('POST', `/groups/${gid}/expenses`, {
+            description,
+            amount,
+            payers,
+          });
+          toast(`Expense added! Per person: ${pkr(d.per_person)}`);
+          closeModal();
+          loadExpenses(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showSplits(eid, desc) {
+        showModal(`<div class="modal"><div class="modal-title">🔍 Splits — "${desc}"</div>
+    <div id="splits-body"><div class="loading-wrap"><div class="spinner"></div></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+  </div>`);
+        try {
+          const splits = await api('GET', `/expenses/${eid}/splits`);
+          document.getElementById('splits-body').innerHTML =
+            `<div class="table-wrap"><table><thead><tr><th>Member</th><th>Owes</th><th>To</th><th>Status</th></tr></thead><tbody>${splits.map((s) => `<tr><td><strong>${s.name}</strong></td><td>${pkr(s.amount)}</td><td style="color:var(--muted)">${s.creditor_name || '—'}</td><td>${s.is_settled ? '<span class="badge badge-green">✓ Settled</span>' : '<span class="badge badge-red">Unsettled</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+        } catch (e) {
+          document.getElementById('splits-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      // ── BALANCES ──
+      async function renderBalances() {
+        const pg = document.getElementById('page-balances');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">⚖️ Balances</div><div class="page-sub">Who owes whom — settle debts with one tap</div></div>
+    <div id="bal-group-bar"></div><div id="bal-body"></div>`;
+        buildGroupBar(
+          'bal-group-bar',
+          `<button class="btn btn-ghost" onclick="showManualDebtModal()">📝 Manual Debt</button><button class="btn btn-ghost" onclick="showPaymentModal()">💳 Record Payment</button>`,
+          (g) => loadBalances(g),
+        );
+      }
+
+      async function loadBalances(group) {
+        if (!group) return;
+        loading('bal-body');
+        try {
+          const gid = group.group_id;
+          const [bal, members] = await Promise.all([
+            api('GET', `/groups/${gid}/balance`),
+            api('GET', `/groups/${gid}/member-balances`),
+          ]);
+          const {
+            paid = 0,
+            owed = 0,
+            net = 0,
+            you_owe = 0,
+            owed_to_you = 0,
+            debts = [],
+            credits = [],
+          } = bal;
+          const netVal = parseFloat(net);
+          const netClass =
+            netVal > 0 ? 'positive' : netVal < 0 ? 'negative' : 'zero';
+          const netLabel =
+            netVal > 0
+              ? '✅ You are owed'
+              : netVal < 0
+                ? '⚠️ You owe'
+                : '✅ All settled up';
+          let debtsHtml = '',
+            creditsHtml = '';
+          if (Array.isArray(debts) && debts.length) {
+            debtsHtml = `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">⚠️</span>You Owe</div></div>${debts.map((d) => `<div class="debt-row"><div><div class="debt-who">${d.creditor_name}</div><div class="debt-desc">${d.description}</div></div><div style="display:flex;align-items:center;gap:12px"><span style="font-weight:800;color:var(--red)">${pkr(d.amount)}</span><button class="btn btn-success btn-sm" onclick="doSettle(${gid},${d.split_id},${d.creditor_id},'${d.description.replace(/'/g, "\\'")}',${d.amount})">✓ Settle</button></div></div>`).join('')}</div>`;
+          }
+          if (Array.isArray(credits) && credits.length) {
+            creditsHtml = `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">✅</span>Owed to You</div></div>${credits.map((c) => `<div class="debt-row"><div><div class="debt-who">${c.debtor_name}</div><div class="debt-desc">${c.description}</div></div><span style="font-weight:800;color:var(--green)">${pkr(c.amount)}</span></div>`).join('')}</div>`;
+          }
+          document.getElementById('bal-body').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">You Paid</div><div class="stat-val teal">${pkr(paid)}</div></div>
+        <div class="stat-card"><div class="stat-label">Your Share</div><div class="stat-val">${pkr(owed)}</div></div>
+        <div class="stat-card"><div class="stat-label">You Owe</div><div class="stat-val red">${pkr(you_owe)}</div></div>
+        <div class="stat-card"><div class="stat-label">Owed to You</div><div class="stat-val green">${pkr(owed_to_you)}</div></div>
+      </div>
+      <div class="net-banner ${netClass}">
+        <div><div class="net-label">Net Balance</div><div class="net-amount ${netClass}">${netLabel}</div></div>
+        <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--${netVal > 0 ? 'green' : netVal < 0 ? 'red' : 'muted'})">${pkr(Math.abs(netVal))}</div>
+      </div>
+      ${debtsHtml}${creditsHtml}
+      ${!debtsHtml && !creditsHtml ? '<div class="card"><div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">All settled up in this group!</div></div></div>' : ''}
+      <div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">👥</span>All Member Balances</div></div>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Paid</th><th>Share</th><th>Net</th></tr></thead>
+        <tbody>${(members || []).map((m) => `<tr><td><strong>${m.name}${m.user_id === STATE.user.user_id ? ' <span class="badge badge-purple">you</span>' : ''}</strong></td><td>${pkr(m.paid)}</td><td>${pkr(m.owed)}</td><td style="font-weight:700;color:var(--${parseFloat(m.net) > 0 ? 'green' : parseFloat(m.net) < 0 ? 'red' : 'muted'})">${pkr(m.net)}</td></tr>`).join('')}</tbody></table></div></div>`;
+        } catch (e) {
+          document.getElementById('bal-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      async function doSmartSettle(gid, fromId, toId, amount) {
+        if (fromId !== STATE.user.user_id) { toast('This payment is not yours to make', 'error'); return; }
+        if (!confirm(`Pay ${pkr(amount)} to settle all debts in one transaction?`)) return;
+        try {
+          // Get all unsettled split_ids owed by current user to toId
+          const debts = await api('GET', `/groups/${gid}/balance`);
+          const splitIds = (debts.debts || [])
+            .filter(d => d.creditor_id === toId)
+            .map(d => d.split_id);
+          if (!splitIds.length) { toast('No unsettled debts found', 'error'); return; }
+          await api('POST', `/groups/${gid}/settle`, {
+            split_ids: splitIds,
+            paid_to: toId,
+            total_amount: amount,
+          });
+          toast('All debts settled in one payment!');
+          loadLedger(STATE.currentGroup);
+        } catch(e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function doSettle(gid, split_id, paid_to, desc, amount) {
+        amount = parseFloat(String(amount).replace(",", "."));
+        if (!confirm(`Settle ${pkr(amount)} for "${desc}"?`)) return;
+        try {
+          await api('POST', `/groups/${gid}/settle`, {
+            split_ids: [split_id],
+            paid_to,
+            total_amount: amount,
+          });
+          toast('Payment recorded!');
+          loadBalances(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showManualDebtModal() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        const members = await api('GET', `/groups/${gid}/members`);
+        const opts = members
+          .map((m) => `<option value="${m.user_id}">${m.name}</option>`)
+          .join('');
+        showModal(`<div class="modal"><div class="modal-title">📝 Manual Debt</div>
+    <div class="form-group"><label>Debtor (owes money)</label><select id="md-debtor">${opts}</select></div>
+    <div class="form-group"><label>Creditor (is owed)</label><select id="md-creditor">${opts}</select></div>
+    <div class="form-group"><label>Amount (PKR)</label><input id="md-amount" type="number" min="0.01" step="0.01"/></div>
+    <div class="form-group"><label>Description</label><input id="md-desc" type="text" placeholder="e.g. Borrowed cash"/></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doManualDebt(${gid})">Record</button></div>
+  </div>`);
+      }
+
+      async function doManualDebt(gid) {
+        const debtor_id = parseInt(document.getElementById('md-debtor').value);
+        const creditor_id = parseInt(
+          document.getElementById('md-creditor').value,
+        );
+        const amount = parseFloat(document.getElementById('md-amount').value);
+        const description = document.getElementById('md-desc').value.trim();
+        if (debtor_id === creditor_id) {
+          toast('Debtor and creditor must differ', 'error');
+          return;
+        }
+        if (!amount || amount <= 0) {
+          toast('Enter a valid amount', 'error');
+          return;
+        }
+        try {
+          await api('POST', `/groups/${gid}/manual-debt`, {
+            debtor_id,
+            creditor_id,
+            amount,
+            description,
+          });
+          toast('Manual debt recorded!');
+          closeModal();
+          loadBalances(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showPaymentModal() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        const members = await api('GET', `/groups/${gid}/members`);
+        const others = members.filter((m) => m.user_id !== STATE.user.user_id);
+        const opts = others
+          .map((m) => `<option value="${m.user_id}">${m.name}</option>`)
+          .join('');
+        showModal(`<div class="modal"><div class="modal-title">💳 Record Payment</div>
+    <div class="form-group"><label>Pay to</label><select id="pay-to">${opts}</select></div>
+    <div class="form-group"><label>Amount (PKR)</label><input id="pay-amount" type="number" min="0.01" step="0.01"/></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doPayment(${gid})">Record</button></div>
+  </div>`);
+      }
+
+      async function doPayment(gid) {
+        const paid_to = parseInt(document.getElementById('pay-to').value);
+        const amount = parseFloat(document.getElementById('pay-amount').value);
+        if (!amount || amount <= 0) {
+          toast('Enter a valid amount', 'error');
+          return;
+        }
+        try {
+          await api('POST', `/groups/${gid}/settle`, {
+            paid_to,
+            total_amount: amount,
+            split_ids: [],
+          });
+          toast('Payment recorded!');
+          closeModal();
+          loadBalances(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      // ── LEDGER ──
+      async function renderLedger() {
+        const pg = document.getElementById('page-ledger');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">📒 Debt Ledger</div><div class="page-sub">Full history of debts and payments in your group</div></div>
+    <div id="ledger-group-bar"></div><div id="ledger-body"></div>`;
+        buildGroupBar('ledger-group-bar', '', (g) => loadLedger(g));
+      }
+
+      async function loadLedger(group) {
+        if (!group) return;
+        loading('ledger-body');
+        try {
+          const [data, simplified] = await Promise.all([
+            api('GET', `/groups/${group.group_id}/ledger`),
+            api('GET', `/groups/${group.group_id}/simplify-debts`),
+          ]);
+          const ledger = data.ledger || [];
+          const transactions = simplified.transactions || [];
+          const simplifyHtml = transactions.length ? `
+            <div class="card" style="margin-bottom:16px;border:1px solid var(--accent)">
+              <div class="card-header">
+                <div class="card-title"><span class="card-title-icon">⚡</span>Smart Settlement Plan</div>
+                <span class="badge badge-green">${simplified.message}</span>
+              </div>
+              <p style="color:var(--muted);font-size:0.85rem;margin:0 0 12px">Instead of ${simplified.original_count} payments, settle everything with just ${simplified.simplified_count}:</p>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Who Pays</th><th>→</th><th>To Whom</th><th>Amount</th><th></th></tr></thead>
+                <tbody>${transactions.map(t => `<tr>
+                  <td><strong style="color:var(--red)">${t.from_user_name}</strong></td>
+                  <td style="color:var(--muted)">→</td>
+                  <td><strong style="color:var(--green)">${t.to_user_name}</strong></td>
+                  <td style="font-weight:700;color:var(--accent)">${pkr(t.amount)}</td>
+                  <td>${t.from_user_id === STATE.user.user_id ? `<button class="btn btn-primary btn-sm" onclick="doSmartSettle(${group.group_id},${t.from_user_id},${t.to_user_id},${t.amount})">⚡ Pay Now</button>` : '—'}</td>
+                </tr>`).join('')}</tbody>
+              </table></div>
+            </div>` : simplified.simplified_count === 0 ? `
+            <div class="card" style="margin-bottom:16px;border:1px solid var(--green)">
+              <div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">All settled up! No payments needed.</div></div>
+            </div>` : '';
+          const settlements = data.settlements || [];
+          document.getElementById('ledger-body').innerHTML = simplifyHtml + `
+      <div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">⚠️</span>Unsettled Debts</div>${ledger.length ? `<span class="badge badge-red">${ledger.length} pending</span>` : ''}</div>
+      ${ledger.length ? `<div class="table-wrap"><table><thead><tr><th>Debtor</th><th>→ Creditor</th><th>Amount</th><th>For</th><th></th></tr></thead><tbody>${ledger.map((r) => `<tr><td><strong>${r.debtor_name}</strong></td><td>${r.creditor_name}</td><td style="font-weight:700;color:var(--red)">${pkr(r.amount)}</td><td style="color:var(--muted)">${r.description}</td><td>${r.debtor_id === STATE.user.user_id ? `<button class="btn btn-success btn-sm" onclick="doSettle(${group.group_id},${r.split_id},${r.creditor_id},'${String(r.description).replace(/'/g, "\\'")}',${r.amount})">Pay</button>` : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">No unsettled debts!</div></div>'}</div>
+      <div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">✅</span>Payment History</div>${settlements.length ? `<span class="badge badge-green">${settlements.length} payments</span>` : ''}</div>
+      ${settlements.length ? `<div class="table-wrap"><table><thead><tr><th>From</th><th>To</th><th>Amount</th><th>Date</th></tr></thead><tbody>${settlements.map((s) => `<tr><td><strong>${s.paid_by_name}</strong></td><td>${s.paid_to_name}</td><td style="font-weight:700;color:var(--green)">${pkr(s.amount)}</td><td style="color:var(--muted)">${fmtDate(s.settled_at)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><div class="empty-text">No payments recorded yet.</div></div>'}</div>`;
+        } catch (e) {
+          document.getElementById('ledger-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ── USERS ──
+      async function renderUsers() {
+        const pg = document.getElementById('page-users');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">👤 Users</div><div class="page-sub">All registered users in SplitMate</div></div><div id="users-body"></div>`;
+        loading('users-body');
+        try {
+          const users = await api('GET', '/users');
+          document.getElementById('users-body').innerHTML = users.length
+            ? `<div class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody>${users.map((u) => `<tr><td><span class="badge badge-purple">#${u.user_id}</span></td><td><strong>${u.name}${u.user_id === STATE.user.user_id ? ' <span class="badge badge-teal">you</span>' : ''}</strong></td><td style="color:var(--muted)">${u.email}</td><td style="color:var(--muted)">${fmtDate(u.created_at)}</td></tr>`).join('')}</tbody></table></div></div>`
+            : '<div class="empty"><div class="empty-text">No users yet.</div></div>';
+        } catch (e) {
+          document.getElementById('users-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ── TRIPS ──
+      async function renderTrips() {
+        const pg = document.getElementById('page-trips');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">✈️ Trip Planner</div><div class="page-sub">Plan group trips with smart scoring and budget intelligence</div></div>
+    <div id="trip-group-bar"></div><div id="trip-body"></div>`;
+        buildGroupBar(
+          'trip-group-bar',
+          `<button class="btn btn-primary" onclick="showCreateTripModal()">➕ Create Trip</button>`,
+          (g) => loadTrips(g),
+        );
+      }
+
+      async function loadTrips(group) {
+        if (!group) return;
+        loading('trip-body');
+        try {
+          const trips = await api('GET', `/groups/${group.group_id}/trips`);
+          const el = document.getElementById('trip-body');
+          if (!trips.length) {
+            el.innerHTML = `<div class="empty"><div class="empty-icon">✈️</div><div class="empty-text">No trips yet. Create one above!</div></div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">✈️</span>Trips</div><span class="badge badge-purple">${trips.length} trip${trips.length !== 1 ? 's' : ''}</span></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Destination</th><th>Date</th><th>Est. Budget</th><th>Actions</th></tr></thead>
+      <tbody>${trips.map((t) => `<tr><td><span class="badge badge-purple">${t.trip_id}</span></td><td><strong>📍 ${t.destination}</strong></td><td>${fmtDate(t.trip_date).slice(0, 10)}</td><td>${t.estimated_budget ? `<span style="font-weight:700;color:var(--teal)">${pkr(t.estimated_budget)}</span>` : '<span class="badge badge-yellow">Not set</span>'}</td><td style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="showTripSummary(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">📊 Summary</button><button class="btn btn-primary btn-sm" onclick="showTripPlan(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">🤖 AI Plan</button><button class="btn btn-ghost btn-sm" onclick="showSetAvailModal(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">📝 Availability</button><button class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)" onclick="deleteTrip(${t.trip_id},'${t.destination.replace(/'/g, "\\'")}')">🗑 Delete</button></td></tr>`).join('')}</tbody></table></div></div>`;
+        } catch (e) {
+          document.getElementById('trip-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      function showCreateTripModal() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        showModal(`<div class="modal"><div class="modal-title">✈️ Create Trip</div>
+    <div class="form-group"><label>Destination</label><input id="ct-dest" type="text" placeholder="e.g. Islamabad"/></div>
+    <div class="form-group"><label>Trip Date</label><input id="ct-date" type="date"/></div>
+    <div class="form-group"><label>Estimated Budget (PKR, optional)</label><input id="ct-budget" type="number" min="0" step="0.01" placeholder="Leave blank to skip"/></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doCreateTrip()">Create</button></div>
+  </div>`);
+        document.getElementById('ct-date').value = new Date()
+          .toISOString()
+          .slice(0, 10);
+      }
+
+      async function doCreateTrip() {
+        const destination = document.getElementById('ct-dest').value.trim();
+        const trip_date = document.getElementById('ct-date').value;
+        const budgetRaw = document.getElementById('ct-budget').value.trim();
+        const estimated_budget = budgetRaw ? parseFloat(budgetRaw) : null;
+        if (!destination) {
+          toast('Destination is required', 'error');
+          return;
+        }
+        if (!trip_date) {
+          toast('Trip date is required', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        try {
+          await api('POST', `/groups/${gid}/trips`, {
+            destination,
+            trip_date,
+            estimated_budget,
+          });
+          toast(`Trip to "${destination}" created!`);
+          closeModal();
+          loadTrips(STATE.currentGroup);
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function showTripPlan(tid, dest) {
+        showModal(`<div class="modal" style="max-width:660px"><div class="modal-title">🤖 AI Trip Plan — ${dest}</div>
+    <div id="tp-body"><div class="loading-wrap"><div class="spinner"></div><div class="loading-text">Scoring members…</div></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+  </div>`);
+        try {
+          const p = await api('GET', `/trips/${tid}/plan`);
+          const members = p.members || [];
+          const feasible = p.feasible;
+          const vcls = feasible ? 'green' : 'yellow';
+          document.getElementById('tp-body').innerHTML = `
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="font-weight:700;color:var(--${vcls})">${p.verdict || 'Analysis complete'}</div>
+          ${p.trip_score != null ? `<span class="badge badge-${p.trip_score >= 75 ? 'green' : p.trip_score >= 50 ? 'yellow' : 'red'}">${p.trip_score}/100 ${p.trip_score_label || ''}</span>` : ''}
+        </div>
+        <div style="color:var(--muted);font-size:13px">${p.suggestion || ''}</div>
+        ${p.action_items && p.action_items.length ? `<ul class="plan-reasons" style="margin-top:10px">${p.action_items.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}
+      </div>
+      <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:16px">
+        <div class="stat-card"><div class="stat-label">Available</div><div class="stat-val green">${p.available_count || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">Going</div><div class="stat-val purple">${p.going_count || 0}</div></div>
+        ${p.per_person_estimate != null ? `<div class="stat-card"><div class="stat-label">Est./person</div><div class="stat-val yellow">${pkr(p.per_person_estimate)}</div></div>` : ''}
+        ${p.affordability_pct != null ? `<div class="stat-card"><div class="stat-label">Can afford</div><div class="stat-val ${p.affordability_pct >= 80 ? 'green' : 'yellow'}">${p.affordability_pct}%</div></div>` : ''}
+        ${p.group_pool != null ? `<div class="stat-card"><div class="stat-label">Group pool</div><div class="stat-val teal">${pkr(p.group_pool)}</div></div>` : ''}
+      </div>
+      ${p.settle_first && p.settle_first.length ? `<div style="background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px">⚠️ <strong>Settle first:</strong> ${p.settle_first.map((s) => `${s.name} (${pkr(s.you_owe)})`).join(', ')}</div>` : ''}
+      ${
+        p.cost_breakdown && Object.keys(p.cost_breakdown).length
+          ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${Object.entries(
+              p.cost_breakdown,
+            )
+              .map(
+                ([k, v]) =>
+                  `<div class="stat-card" style="flex:1"><div class="stat-label">${k}</div><div class="stat-val" style="font-size:16px">${pkr(v)}</div></div>`,
+              )
+              .join('')}</div>`
+          : ''
+      }
+      <div class="card-title" style="margin-bottom:10px">Member Readiness Scores</div>
+      ${
+        members.length
+          ? members
+              .map(
+                (m) => `<div class="plan-member">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><strong>${m.name}</strong>${m.is_available ? '<span class="badge badge-green" style="margin-left:8px">Available</span>' : '<span class="badge badge-red" style="margin-left:8px">Unavailable</span>'}</div>
+          <div style="text-align:right"><span class="badge badge-${m.score_color === 'green' ? 'green' : m.score_color === 'yellow' ? 'yellow' : 'red'}">${m.readiness_score}/100</span><div style="font-size:11px;color:var(--muted);margin-top:3px">${m.readiness_label || ''}</div></div>
+        </div>
+        <div class="score-bar"><div class="score-bar-fill ${m.score_color || 'yellow'}" style="width:${Math.min(100, m.readiness_score || 0)}%"></div></div>
+        <div style="display:flex;gap:12px;margin-top:8px;font-size:12px;flex-wrap:wrap;color:var(--muted)">
+          <span>Budget: ${m.max_budget != null ? pkr(m.max_budget) : '—'}</span>
+          <span>Effective: ${pkr(m.effective_contribution || 0)}</span>
+          <span>Owes: ${pkr(m.you_owe || 0)}</span>
+          <span>Reliability: ${m.reliability_pct != null ? m.reliability_pct + '%' : '—'}</span>
+        </div>
+        ${m.reasons && m.reasons.length ? `<ul class="plan-reasons">${m.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` : ''}
+      </div>`,
+              )
+              .join('')
+          : '<p style="color:var(--muted)">No members found.</p>'
+      }`;
+        } catch (e) {
+          document.getElementById('tp-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      async function showTripSummary(tid, dest) {
+        showModal(`<div class="modal" style="max-width:520px"><div class="modal-title">📊 Trip Summary — ${dest}</div>
+    <div id="ts-body"><div class="loading-wrap"><div class="spinner"></div></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+  </div>`);
+        try {
+          const s = await api('GET', `/trips/${tid}/summary`);
+          const members = s.members || [];
+          if (!members.length) {
+            document.getElementById('ts-body').innerHTML =
+              '<p style="color:var(--muted)">No members have set availability yet.</p>';
+            return;
+          }
+          document.getElementById('ts-body').innerHTML = `
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+        <div class="stat-card"><div class="stat-label">Available</div><div class="stat-val green">${s.available_count || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">Unavailable</div><div class="stat-val red">${s.unavailable_count || 0}</div></div>
+        ${s.recommended_budget != null ? `<div class="stat-card"><div class="stat-label">Rec. Budget</div><div class="stat-val purple">${pkr(s.recommended_budget)}</div></div>` : ''}
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Max Budget</th><th>Available</th></tr></thead><tbody>${members.map((m) => `<tr><td><strong>${m.name}</strong></td><td>${m.max_budget != null ? pkr(m.max_budget) : '<span class="badge badge-yellow">Not set</span>'}</td><td>${m.is_available ? '<span class="badge badge-green">✓ Yes</span>' : '<span class="badge badge-red">✗ No</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+        } catch (e) {
+          document.getElementById('ts-body').innerHTML =
+            `<p style="color:var(--red)">${e.message}</p>`;
+        }
+      }
+
+      async function deleteTrip(tid, dest) {
+          if (!confirm('Delete trip to ' + dest + '? This cannot be undone.')) return;
+          try {
+            await api('DELETE', `/trips/${tid}`);
+            toast('Trip deleted!');
+            renderTrips();
+          } catch (e) {
+            toast(e.message, 'error');
+          }
+        }
+
+      function showSetAvailModal(tid, dest) {
+        showModal(`<div class="modal"><div class="modal-title">📝 Set Availability — ${dest}</div>
+    <div class="form-group"><label>Your Max Budget (PKR)</label><input id="sa-budget" type="number" min="0.01" step="0.01" placeholder="e.g. 15000"/></div>
+    <div class="form-group"><label>Are you available?</label><select id="sa-avail"><option value="true">✅ Yes, I'm in</option><option value="false">❌ No, can't make it</option></select></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doSetAvail(${tid})">Save</button></div>
+  </div>`);
+      }
+
+      async function doSetAvail(tid) {
+        const max_budget = parseFloat(
+          document.getElementById('sa-budget').value,
+        );
+        const is_available =
+          document.getElementById('sa-avail').value === 'true';
+        if (!max_budget || max_budget <= 0) {
+          toast('Enter a valid budget', 'error');
+          return;
+        }
+        try {
+          await api('POST', `/trips/${tid}/availability`, {
+            max_budget,
+            is_available,
+          });
+          toast('Availability saved!');
+          closeModal();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      // ── AI INSIGHTS ──
+      async function renderAI() {
+        const pg = document.getElementById('page-ai');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">🤖 AI Insights</div><div class="page-sub">Claude AI analyses your group's financial health in plain English</div></div>
+    <div class="ai-header">
+      <div class="ai-header-title">✨ AI-Powered Group Analysis</div>
+      <div class="ai-header-sub">Select a group and let Claude AI analyse your spending patterns, debt warnings, member behaviour, and trip feasibility.</div>
+      <div id="ai-group-bar"></div>
+    </div>
+    <div id="ai-body"><div class="empty"><div class="empty-icon">🤖</div><div class="empty-text">Select a group above to generate insights.</div></div></div>`;
+        buildGroupBar(
+          'ai-group-bar',
+          `<button class="btn btn-primary" onclick="loadAIInsights()">✨ Generate Insights</button>`,
+          () => {},
+        );
+      }
+
+      async function loadAIInsights() {
+        if (!STATE.currentGroup) {
+          toast('Select a group first', 'error');
+          return;
+        }
+        const gid = STATE.currentGroup.group_id;
+        document.getElementById('ai-body').innerHTML =
+          `<div class="ai-insights-box"><div class="ai-thinking"><div class="ai-dots"><span></span><span></span><span></span></div><span style="color:var(--muted)">Claude is analysing your group data…</span></div></div>`;
+        try {
+          const result = await api('GET', `/groups/${gid}/ai-insights`);
+          const md = result.insights || 'No insights returned.';
+          const ctx = result.context_summary || {};
+          const html = md
+            .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+            .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/^- (.+)$/gm, '<li>$1</li>')
+            .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+            .replace(/\n\n/g, '</p><p>')
+            .replace(/^(?!<[hup])/gm, '');
+          document.getElementById('ai-body').innerHTML = `
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <span class="badge badge-ai">🤖 Claude AI</span>
+        ${ctx.group_name ? `<span class="badge badge-purple">${ctx.group_name}</span>` : ''}
+        ${ctx.member_count ? `<span class="badge badge-teal">${ctx.member_count} members</span>` : ''}
+        ${ctx.total_expenses ? `<span class="badge badge-yellow">Total: ${pkr(ctx.total_expenses)}</span>` : ''}
+        ${ctx.has_trip ? '<span class="badge badge-green">Trip data included</span>' : ''}
+      </div>
+      <div class="ai-insights-box">${html}</div>
+      <div style="margin-top:14px;text-align:right"><button class="btn btn-ghost btn-sm" onclick="loadAIInsights()">🔄 Refresh</button></div>`;
+        } catch (e) {
+          document.getElementById('ai-body').innerHTML =
+            `<div class="card"><div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">${e.message}</div><br><p style="color:var(--muted);font-size:13px">Make sure the Flask backend is running with AI insights configured.</p></div></div>`;
+        }
+      }
+
+      // ── DATABASE MONITOR ──
+      async function renderDatabase() {
+        const pg = document.getElementById('page-database');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">🗄️ Database Monitor</div><div class="page-sub">ADMS hybrid architecture — MySQL (relational) + MongoDB (logs &amp; sessions)</div></div><div id="db-body"></div>`;
+        loading('db-body');
+        try {
+          const [overview, logs, audit] = await Promise.all([
+            api('GET', '/admin/db-overview'),
+            api('GET', '/admin/logs?limit=30'),
+            api('GET', '/admin/audit-trail?limit=20'),
+          ]);
+          const mc = overview.mysql?.table_counts || {};
+          const ms = overview.mongodb?.stats || {};
+          const adms = overview.mysql?.adms_features || {};
+          const online = overview.online_users || [];
+          document.getElementById('db-body').innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <span class="db-arch-badge">🏗️ Hybrid Architecture</span>
+        <span class="badge badge-green">MySQL Connected</span>
+        <span class="badge badge-teal">MongoDB Connected</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">MySQL Tables</div><div class="stat-val purple">${Object.keys(mc).length}</div></div>
+        <div class="stat-card"><div class="stat-label">MongoDB Logs</div><div class="stat-val green">${ms.total_logs || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">Logs Today</div><div class="stat-val yellow">${ms.logs_today || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">Online Now</div><div class="stat-val teal">${online.length}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card"><div class="card-title"><span class="card-title-icon">🐬</span>MySQL — Relational (3NF)</div>
+          <div class="table-wrap"><table><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>${Object.entries(
+            mc,
+          )
+            .map(
+              ([t, n]) =>
+                `<tr><td>${t}</td><td><span class="badge badge-purple">${n}</span></td></tr>`,
+            )
+            .join('')}</tbody></table></div></div>
+        <div class="card"><div class="card-title"><span class="card-title-icon">🍃</span>MongoDB — NoSQL</div>
+          <p style="color:var(--muted);font-size:12px;margin-bottom:12px">DB: <strong>${overview.mongodb?.database || 'splitmate_logs'}</strong></p>
+          <div class="pref-row"><div class="pref-key">activity_logs</div><div class="pref-val">${ms.total_logs || 0}</div></div>
+          <div class="pref-row"><div class="pref-key">user_preferences</div><div class="pref-val">${ms.preference_docs || 0}</div></div>
+          <div class="pref-row"><div class="pref-key">active_sessions</div><div class="pref-val">${online.length}</div></div>
+          ${
+            ms.by_action && Object.keys(ms.by_action).length
+              ? `<div style="margin-top:10px">${Object.entries(ms.by_action)
+                  .map(
+                    ([a, c]) =>
+                      `<div class="pref-row"><div class="pref-key">${a}</div><div class="pref-val badge badge-teal">${c}</div></div>`,
+                  )
+                  .join('')}</div>`
+              : ''
+          }
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px"><div class="card-title"><span class="card-title-icon">📐</span>ADMS Features</div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin-top:10px">
+          <div><strong>Views:</strong> ${(adms.views || []).join(', ') || '—'}</div>
+          <div><strong>Procedures:</strong> ${(adms.procedures || []).join(', ') || '—'}</div>
+          <div><strong>Triggers:</strong> ${(adms.triggers || []).join(', ') || '—'}</div>
+          <div><strong>Indexes:</strong> ${adms.indexes_count || 0}</div>
+        </div>
+      </div>
+      ${online.length ? `<div class="card" style="margin-bottom:16px"><div class="card-title"><span class="card-title-icon">🟢</span>Online Now</div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Last Seen</th></tr></thead><tbody>${online.map((u) => `<tr><td><strong>${u.user_name}</strong></td><td style="color:var(--muted)">${u.email || '—'}</td><td style="color:var(--muted)">${fmtDate(u.last_seen)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+      <div class="card" style="margin-bottom:16px"><div class="card-header"><div class="card-title"><span class="card-title-icon">📋</span>MongoDB Activity Logs</div><span class="badge badge-teal">latest 30</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>${logs.length ? logs.map((l) => `<tr><td style="white-space:nowrap;color:var(--muted)">${fmtDate(l.timestamp)}</td><td><strong>${l.user_name || l.user_id}</strong></td><td><span class="badge badge-purple">${l.action}</span></td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)">${l.details || ''}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--muted)">No logs yet</td></tr>'}</tbody></table></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><span class="card-title-icon">🔒</span>MySQL Audit Trail</div><span class="badge badge-green">triggers</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Table</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>${audit.length ? audit.map((a) => `<tr><td style="white-space:nowrap;color:var(--muted)">${fmtDate(a.created_at)}</td><td>${a.table_name}</td><td><span class="badge badge-green">${a.action}</span></td><td style="color:var(--muted)">${a.details || ''}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--muted)">No audit entries yet</td></tr>'}</tbody></table></div></div>
+      <div style="margin-top:14px;text-align:right"><button class="btn btn-ghost btn-sm" onclick="renderDatabase()">🔄 Refresh</button></div>`;
+        } catch (e) {
+          document.getElementById('db-body').innerHTML =
+            `<div class="empty"><div class="empty-text">⚠️ ${e.message}</div></div>`;
+        }
+      }
+
+      // ── PREFERENCES ──
+      async function renderPreferences() {
+        const pg = document.getElementById('page-preferences');
+        pg.innerHTML = `<div class="page-header"><div class="page-title">⚙️ Preferences</div><div class="page-sub">Manage your account and app settings</div></div><div id="pref-body"></div>`;
+        loading('pref-body');
+        try {
+          const prefs = await api('GET', '/preferences');
+          renderPrefsView(prefs);
+        } catch (e) {
+          renderPrefsView({
+            preferred_currency: 'PKR',
+            default_split_method: 'equal',
+            notifications_enabled: true,
+            theme: 'dark',
+          });
+        }
+      }
+
+      function renderPrefsView(prefs) {
+        document.getElementById('pref-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="card"><div class="card-title" style="margin-bottom:16px">👤 Account</div>
+        <div class="pref-row"><div class="pref-key">Name</div><div class="pref-val">${STATE.user.name}</div></div>
+        <div class="pref-row"><div class="pref-key">Email</div><div class="pref-val">${STATE.user.email}</div></div>
+      </div>
+      <div class="card"><div class="card-title" style="margin-bottom:16px">⚙️ App Settings</div>
+        <div class="pref-row"><div class="pref-key">Currency</div><div class="pref-val"><span class="badge badge-teal">${prefs.preferred_currency || 'PKR'}</span></div></div>
+        <div class="pref-row"><div class="pref-key">Split Method</div><div class="pref-val">${prefs.default_split_method || 'equal'}</div></div>
+        <div class="pref-row"><div class="pref-key">Notifications</div><div class="pref-val">${prefs.notifications_enabled ? '<span class="badge badge-green">On</span>' : '<span class="badge badge-red">Off</span>'}</div></div>
+        <div class="pref-row"><div class="pref-key">Theme</div><div class="pref-val">${prefs.theme || 'dark'}</div></div>
+        <div style="margin-top:16px"><button class="btn btn-primary btn-sm" onclick="showEditPrefsModal(${JSON.stringify(prefs).replace(/"/g, '&quot;')})">✏️ Edit Preferences</button></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0"><div class="card-title" style="margin-bottom:16px">🛠️ Demo Tools</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="doDemoSeed()">🌱 Seed Demo Data</button>
+        <button class="btn btn-danger" onclick="doDemoReset()">🔄 Reset All Data</button>
+      </div>
+    </div>`;
+      }
+
+      function showEditPrefsModal(prefs) {
+        showModal(`<div class="modal"><div class="modal-title">✏️ Edit Preferences</div>
+    <div class="form-group"><label>Currency</label><select id="ep-currency">${['PKR', 'USD', 'EUR', 'GBP', 'INR', 'AED'].map((c) => `<option ${c === (prefs.preferred_currency || 'PKR') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Default Split Method</label><select id="ep-split">${['equal', 'percentage', 'custom'].map((m) => `<option ${m === (prefs.default_split_method || 'equal') ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Notifications</label><select id="ep-notif"><option value="true" ${prefs.notifications_enabled !== false ? 'selected' : ''}>On</option><option value="false" ${prefs.notifications_enabled === false ? 'selected' : ''}>Off</option></select></div>
+    <div class="form-group"><label>Theme</label><select id="ep-theme"><option ${(prefs.theme || 'dark') === 'dark' ? 'selected' : ''}>dark</option><option ${prefs.theme === 'light' ? 'selected' : ''}>light</option></select></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doSavePrefs()">Save</button></div>
+  </div>`);
+      }
+
+      async function doSavePrefs() {
+        const updates = {
+          preferred_currency: document.getElementById('ep-currency').value,
+          default_split_method: document.getElementById('ep-split').value,
+          notifications_enabled:
+            document.getElementById('ep-notif').value === 'true',
+          theme: document.getElementById('ep-theme').value,
+        };
+        try {
+          await api('POST', '/preferences', updates);
+          toast('Preferences saved!');
+          closeModal();
+          renderPreferences();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      async function doDemoSeed() {
+        if (!confirm('Reset all data and load sample users/groups/expenses?'))
+          return;
+        try {
+          const d = await api('POST', '/demo/seed');
+          toast(d.message || 'Demo data seeded!');
+          await doLogout();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+      async function doDemoReset() {
+        if (!confirm('Delete ALL users, groups, expenses, and logs?')) return;
+        try {
+          await api('POST', '/demo/reset');
+          toast('Reset complete. Please log in again.');
+          await doLogout();
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }
+
+      // ── ANIMATED COUNTERS ──
+      function animateCounters() {
+        document.querySelectorAll('[data-count]').forEach((el) => {
+          const target = parseInt(el.dataset.count);
+          let current = 0;
+          const step = target / 60;
+          const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+              current = target;
+              clearInterval(timer);
+            }
+            el.textContent =
+              Math.floor(current).toLocaleString() +
+              (el.dataset.count === '98' ? '%' : '+');
+          }, 25);
+        });
+      }
+      setTimeout(animateCounters, 300);
+
+      // ── BOOT CHECK ──
+      window.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const d = await api('GET', '/me');
+          if (d.user) {
+            STATE.user = d;
+            await bootApp();
+          }
+        } catch (e) {}
+      });
+    
+      (function(){const c=document.getElementById('cursor'),r=document.getElementById('cursor-ring'),g=document.getElementById('cursor-glow');if(!c)return;let mx=-100,my=-100,rx=-100,ry=-100;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c.style.left=mx+'px';c.style.top=my+'px';if(g){g.style.left=mx+'px';g.style.top=my+'px';}});function ar(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;r.style.left=rx+'px';r.style.top=ry+'px';requestAnimationFrame(ar);}ar();document.addEventListener('mousedown',()=>{c.style.transform='translate(-50%,-50%) scale(.7)';});document.addEventListener('mouseup',()=>{c.style.transform='translate(-50%,-50%) scale(1)';});})();
+
+      (function(){if(typeof THREE==='undefined')return;const canvas=document.getElementById('bg-canvas');if(!canvas)return;const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(window.innerWidth,window.innerHeight);const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);camera.position.z=30;const count=180;const geo=new THREE.BufferGeometry();const pos=new Float32Array(count*3);for(let i=0;i<count;i++){pos[i*3]=(Math.random()-.5)*80;pos[i*3+1]=(Math.random()-.5)*60;pos[i*3+2]=(Math.random()-.5)*40;}geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const mat=new THREE.PointsMaterial({color:0x6366f1,size:.3,transparent:true,opacity:.6,sizeAttenuation:true});const points=new THREE.Points(geo,mat);scene.add(points);const orbs=[];[0x6366f1,0x14b8a6,0x8b5cf6].forEach((color,i)=>{const m=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.05});const orb=new THREE.Mesh(new THREE.SphereGeometry(1,16,16),m);orb.position.set((Math.random()-.5)*40,(Math.random()-.5)*30,-10);orb.scale.setScalar(Math.random()*8+4);scene.add(orb);orbs.push(orb);});let mx=0,my=0;document.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth-.5)*2;my=(e.clientY/window.innerHeight-.5)*2;});let t=0;function animate(){requestAnimationFrame(animate);t+=.005;points.rotation.y=t*.05;points.rotation.x=t*.02;camera.position.x+=(mx*3-camera.position.x)*.02;camera.position.y+=(-my*2-camera.position.y)*.02;orbs.forEach((o,i)=>{o.position.y+=Math.sin(t+i*2)*.01;o.rotation.y+=.003;});renderer.render(scene,camera);}animate();window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});})();
+
+      function addTilt(el){el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;const y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(600px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateZ(4px)`;});el.addEventListener('mouseleave',()=>{el.style.transition='transform .5s cubic-bezier(.34,1.56,.64,1)';el.style.transform='perspective(600px) rotateY(0) rotateX(0) translateZ(0)';});el.addEventListener('mouseenter',()=>{el.style.transition='none';});}
+      function applyTilt(){document.querySelectorAll('.stat-card').forEach(addTilt);}
+
+      function animatePageIn(el){if(!window.gsap||!el)return;gsap.fromTo(el,{opacity:0,y:12},{opacity:1,y:0,duration:.3,ease:'power2.out'});const cards=el.querySelectorAll('.card,.stat-card,.net-banner,.page-header');gsap.fromTo(cards,{opacity:0,y:20,scale:.98},{opacity:1,y:0,scale:1,duration:.4,stagger:.06,ease:'power3.out',delay:.1});setTimeout(applyTilt,500);}
+
+      const CMD_ITEMS=[{icon:'📊',label:'Dashboard',page:'dashboard'},{icon:'👥',label:'Groups',page:'groups'},{icon:'💸',label:'Expenses',page:'expenses'},{icon:'⚖️',label:'Balances',page:'balances'},{icon:'📒',label:'Debt Ledger',page:'ledger'},{icon:'✈️',label:'Trip Planner',page:'trips'},{icon:'🤖',label:'AI Insights',page:'ai'},{icon:'⚙️',label:'Preferences',page:'preferences'}];
+      function openCmdPalette(){const p=document.getElementById('cmd-palette');if(!p)return;p.classList.add('open');setTimeout(()=>{const i=document.getElementById('cmd-input');if(i)i.focus();},50);renderCmdItems('');}
+      function closeCmdPalette(){const p=document.getElementById('cmd-palette');if(p)p.classList.remove('open');const i=document.getElementById('cmd-input');if(i)i.value='';}
+      function renderCmdItems(q){const f=CMD_ITEMS.filter(i=>i.label.toLowerCase().includes(q.toLowerCase()));const el=document.getElementById('cmd-results');if(!el)return;el.innerHTML=f.map((item,i)=>`<div class="cmd-item${i===0?' active':''}" onclick="navigate('${item.page}');closeCmdPalette()"><span class="cmd-item-icon">${item.icon}</span><span class="cmd-item-label">${item.label}</span></div>`).join('');}
+      document.addEventListener('DOMContentLoaded',function(){const ci=document.getElementById('cmd-input');if(ci)ci.addEventListener('input',e=>renderCmdItems(e.target.value));const cp=document.getElementById('cmd-palette');if(cp)cp.addEventListener('click',e=>{if(e.target===cp)closeCmdPalette();});setTimeout(()=>{applyTilt();if(window.gsap)gsap.fromTo('.nav-item',{opacity:0,x:-10},{opacity:1,x:0,stagger:.05,duration:.3,ease:'power2.out'});},800);});
+      document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openCmdPalette();}if(e.key==='Escape')closeCmdPalette();});
+
+      (function(){const _orig=window.navigate;if(typeof _orig!=='function')return;window.navigate=function(page){const cur=document.getElementById('page-'+(STATE&&STATE.currentPage));if(cur){cur.style.animation='pageOut .15s ease forwards';setTimeout(()=>{cur.style.animation='';_orig(page);setTimeout(()=>{const n=document.getElementById('page-'+page);if(n)animatePageIn(n);},50);},120);}else{_orig(page);setTimeout(()=>{const n=document.getElementById('page-'+page);if(n)animatePageIn(n);},100);}};})();
+
+      (function(){const _o=window.toast;window.toast=function(msg,type='success'){const c=document.getElementById('toast-container');if(!c){if(_o)_o(msg,type);return;}const el=document.createElement('div');el.className=`toast ${type}`;el.style.cssText=`backdrop-filter:blur(20px);background:rgba(15,19,32,.9);border:1px solid ${type==='success'?'rgba(16,217,160,.3)':'rgba(248,113,113,.3)'};box-shadow:0 8px 30px rgba(0,0,0,.4);animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);`;el.innerHTML=`<span>${type==='success'?'✓':'✕'}</span><span>${msg}</span>`;c.appendChild(el);setTimeout(()=>{el.style.animation='toastOut .3s ease forwards';setTimeout(()=>el.remove(),300);},3200);};})();
+
+</script>
+
+    <!-- AI Chat Bubble -->
+    <button id="ai-bubble" onclick="toggleAIChat()" title="Ask AI">
+      🤖
+      <div class="bubble-ping"></div>
+    </button>
+
+    <!-- AI Chat Panel -->
+    <div id="ai-chat-panel">
+      <div class="acp-header">
+        <div class="acp-header-left">
+          <div class="acp-avatar">🤖</div>
+          <div>
+            <div class="acp-title">SplitMate AI</div>
+            <div class="acp-subtitle">Ask me anything</div>
+          </div>
+        </div>
+        <button class="acp-close" onclick="toggleAIChat()">✕</button>
+      </div>
+      <div id="acp-messages" class="acp-messages"></div>
+      <div class="acp-input-wrap">
+        <input id="acp-input" placeholder="Ask about expenses, trips, balances..." onkeydown="if(event.key==='Enter')acpSend()" />
+        <button class="acp-send" onclick="acpSend()">↑</button>
+      </div>
+    </div>
+
+    <script>
+      let acpOpen = false;
+      let acpHistory = [];
+
+      function toggleAIChat() {
+        acpOpen = !acpOpen;
+        const panel = document.getElementById('ai-chat-panel');
+        const bubble = document.getElementById('ai-bubble');
+        if (acpOpen) {
+          panel.classList.add('open');
+          bubble.style.background = 'linear-gradient(135deg, #14b8a6, #6366f1)';
+          bubble.innerHTML = '✕<div class="bubble-ping"></div>';
+          setTimeout(() => { const inp = document.getElementById('acp-input'); if (inp) inp.focus(); }, 200);
+        } else {
+          panel.classList.remove('open');
+          bubble.style.background = 'linear-gradient(135deg, #6366f1, #14b8a6)';
+          bubble.innerHTML = '🤖<div class="bubble-ping"></div>';
+        }
+      }
+
+      function acpAddMsg(role, text) {
+        const container = document.getElementById('acp-messages');
+        if (!container) return;
+        const isBot = role === 'bot';
+        const initials = (STATE && STATE.user && STATE.user.name) ? STATE.user.name[0].toUpperCase() : 'U';
+        const div = document.createElement('div');
+        div.className = 'acp-msg ' + (isBot ? 'acp-bot' : 'acp-user');
+        div.innerHTML = `<div class="acp-msg-avatar">${isBot ? '🤖' : initials}</div><div class="acp-msg-bubble">${text}</div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      async function acpSend() {
+        const inp = document.getElementById('acp-input');
+        if (!inp) return;
+        const msg = inp.value.trim();
+        if (!msg) return;
+        inp.value = '';
+        acpAddMsg('user', msg);
+        acpHistory.push({ role: 'user', content: msg });
+        acpAddMsg('bot', '<span class="skeleton" style="display:inline-block;width:120px;height:14px;border-radius:6px"></span>');
+        try {
+          const gid = STATE && STATE.currentGroup ? STATE.currentGroup.group_id : null;
+          const context = gid ? `User is viewing group ${gid}. ` : '';
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ message: msg, history: acpHistory.slice(-6), context })
+          });
+          const data = await res.json();
+          const reply = data.reply || data.data?.reply || 'Sorry, I could not get a response.';
+          const msgs = document.getElementById('acp-messages');
+          if (msgs && msgs.lastChild) msgs.lastChild.querySelector('.acp-msg-bubble').textContent = reply;
+          acpHistory.push({ role: 'assistant', content: reply });
+        } catch(e) {
+          const msgs = document.getElementById('acp-messages');
+          if (msgs && msgs.lastChild) msgs.lastChild.querySelector('.acp-msg-bubble').textContent = 'Error: ' + e.message;
+        }
+      }
+    </script>
+
+    </body>
+</html>
